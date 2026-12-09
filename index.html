@@ -85,6 +85,7 @@ kbd{display:inline-block;min-width:1.7em;text-align:center;padding:.1em .4em;mar
 .tk{display:inline-block;background:#fff;color:#1d2433;font-weight:800;border-left:.5em solid var(--red);padding:0 .5em;border-radius:4px}
 .g1{color:#ffd166}.g2{color:#80ed99}.g3{color:#a0c4ff}.bad{color:#ff8a8a}.good{color:#80ed99}
 @media (max-width:560px) and (orientation:portrait){#how .grid{grid-template-columns:1fr}}
+@media (min-width:561px){#how .grid.g4{grid-template-columns:repeat(4,1fr)}#how .grid.g4 .cd{padding:.4em .6em;gap:.5em}}
 
 /* ---------- giao diện mới theo ảnh bìa: viền trắng dày, navy, đỏ bóng ---------- */
 body{background:linear-gradient(180deg,#8cc4f5,#dcedff) fixed}
@@ -319,7 +320,7 @@ const SHIP=['ĐI ĂN HẢ EM?','ĐI VỆ SINH À?','ĐÓN GHỆ À?','NHỚ TRƯ
    Số khách bị từ chối: chỉ tính lần TỪ CHỐI ĐÚNG (shipper, đồ cấm, xe ra sai vé, 2 bạn bị đuổi khỏi xe chồng ba), cộng dồn ngay khi xảy ra.
    Số lần bị phát nổ: bảo vệ nổ vì để sinh viên chạy thoát (cộng ngay) + bị Tổng tài hôn khi thua (cộng ngay) + nổ ở màn kết hạng S/A/B (hạng C, D không nổ). */
 const PFK='dtu_profile',REC={mny:200,acc:10,cmb:20,ctc:500,esc:300,gr:{S:2000,A:1000,B:300,C:0,D:0}};
-const pfNew=()=>({runs:0,best:0,bestGr:'',rank:{S:0,A:0,B:0,C:0,D:0},hi:0,lo:null,rej:0,boom:0,iw:0,il:0,beast:0,sen:0,pay:0,paid:[],name:'',gym:0}); // iw/il: thắng/thua ở chế độ NHẬP MÔN BẢO VỆ
+const pfNew=()=>({runs:0,best:0,bestGr:'',rank:{S:0,A:0,B:0,C:0,D:0},hi:0,lo:null,rej:0,boom:0,iw:0,il:0,beast:0,sen:0,pay:0,paid:[],name:'',gym:0,tw:0}); // iw/il: thắng/thua ở chế độ NHẬP MÔN BẢO VỆ
 let PFD=pfNew();
 try{const j=JSON.parse(localStorage.getItem(PFK)||'null');if(j&&typeof j=='object'){const d=pfNew();PFD=Object.assign(d,j);PFD.rank=Object.assign(d.rank,j.rank||{});if(!Array.isArray(PFD.paid))PFD.paid=[]}}catch(e){}
 const pfSave=()=>{try{localStorage.setItem(PFK,JSON.stringify(PFD))}catch(e){}};
@@ -339,8 +340,9 @@ const CK=[
  {ic:'🛵',n:'Shipper / sai vé',need:0,k:['W'],w:'Shipper (áo cam), hoặc lượt RA thiếu / sai / không có vé: chỉ 1 nốt, bấm ↑ (W) để TỪ CHỐI.'},
  {ic:'🚬',n:'Đồ cấm (thuốc lá, thú cưng, vũ khí, bom)',need:0,k:['S','S','S'],w:'3 nốt tam giác đỏ liên tiếp, bấm ↓ (S) ba lần: khách thu nhỏ dần rồi tan biến.'},
  {ic:'🏃',n:'Rượt đuổi',need:0,k:['D','W'],w:'Khách sai phạm bỏ chạy: → (D) = CHẠY, ↑ (W) = THỞ, theo đúng nốt. ← và ↓ không dùng ở màn này.'},
- {ic:'⚡',n:'Lôi đầu: BẮN (A) đồ cấm',need:0,k:['tA'],w:'Sinh viên ném đồ cấm (🚬 🐶 🔪 💣), nốt BẮN (A) hình tam giác ◀ xanh dương nằm trên thanh nhịp, thành màn LÔI ĐẦU riêng (khi khách bỏ chạy, ngẫu nhiên 1-1 với màn Rượt đuổi; có ở mọi chế độ). Bấm ← (A) đúng nhịp: phóng tia sét bắn nổ đồ cấm. Lỡ nốt dù chỉ 1 lần: sinh viên ném liên hoàn đồ vật, nổ tung khi trúng bảo vệ: bị phạt y như để sinh viên chạy thoát (ở Vượt ngàn chông gai là THẤT BẠI). Bắt được thì tính như bắt được ở màn Rượt đuổi.'},
+ {ic:'⚡',n:'Lôi đầu: BẮN (A) đồ cấm',need:0,k:['tA'],w:'Sinh viên ném đồ cấm (🚬 🐶 🔪 💣), nốt BẮN (A) hình tam giác ◀ xanh dương nằm trên thanh nhịp, thành màn LÔI ĐẦU riêng (khi khách bỏ chạy, ngẫu nhiên 1-1-1 với màn Rượt đuổi và màn Không hiểu tiếng người; có ở mọi chế độ). Bấm ← (A) đúng nhịp: phóng tia sét bắn nổ đồ cấm. Lỡ nốt dù chỉ 1 lần: sinh viên ném liên hoàn đồ vật, nổ tung khi trúng bảo vệ: bị phạt y như để sinh viên chạy thoát (ở Vượt ngàn chông gai là THẤT BẠI). Bắt được thì tính như bắt được ở màn Rượt đuổi.'},
  {ic:'🛵',n:'Lôi đầu: GỌI (S) sét đánh shipper',need:0,k:['tS'],w:'Sinh viên ném shipper xuống đường, shipper quay mặt sang trái chạy tới bảo vệ; nốt GỌI (S) hình tam giác ▼ vàng, xen chung đợt với nốt BẮN nằm trên thanh nhịp. Bấm ↓ (S) đúng nhịp: gọi sét từ trời đánh nổ shipper. Lỡ nốt thì bị ném liên hoàn và bị phạt như trên.'},
+ {ic:'🐾',n:'Không hiểu tiếng người: KÊU CAO (W) / KÊU TRẦM (S)',need:0,k:['W','S'],w:'Sinh viên không hiểu tiếng người nên bác bảo vệ gọi thú (khi khách bỏ chạy, ngẫu nhiên 1-1-1 với Rượt đuổi và Lôi đầu; có ở mọi chế độ). Chỉ 2 phím: nốt ▲ cam, bấm ↑ (W) hoặc lướt lên = KÊU CAO, gọi ngẫu nhiên gà, khỉ hoặc cá heo; nốt ▼ tím, bấm ↓ (S) hoặc lướt xuống = KÊU TRẦM, gọi ngẫu nhiên chó hoặc ngựa. Đúng nhịp: bác phát đúng tiếng loài đó, con thú lao tới tông sinh viên rồi phát nổ. Đúng hết nốt: bác gọi cả 5 loài, cả đàn cùng bác lao về phía trước, sinh viên nổ (bắt được). Lỡ dù 1 nốt: bác bảo vệ nổ tung, thú bắn bay tứ tung, bị phạt như để sinh viên chạy thoát (ở Vượt ngàn chông gai là THẤT BẠI). Bấm hụt (không có nốt) thì không phạt.'},
  {ic:'🔄',n:'Sinh viên đi ngược',need:24,k:['A','A','D','A'],w:'Xe quay đầu sang trái. Hai nốt ← đầu để xoay xe lại, rồi → ĐƯA VÉ và ← BẤM VÉ như thường.'},
  {ic:'🏍️',n:'3 sinh viên chồng xe',need:72,k:['W','S','S','S','D','A'],w:'↑ đuổi bạn trên cùng bay đi, ↓↓↓ tách bạn ở giữa (thu nhỏ rồi tan), → ← cho bạn dưới cùng vào như sinh viên thường.'},
  {ic:'💩',n:'Phân (mồi nhử)',need:120,k:['□','W','W','W'],w:'Nốt đầu là ô rỗng = MỒI NHỬ, đừng bấm (bấm: trừ 15% tiền, ở Nhập môn còn bị tính thua). Sau đó ↑ ↑ ↑ (W W W): phân chỉ bay đi ở nốt W cuối.'},
@@ -352,13 +354,17 @@ const CK=[
  {ic:'🔥',n:'Rượt đuổi: nốt CHẠY',need:0,k:['D'],w:'Nốt → (D) trên thanh nhịp: bảo vệ CHẠY đuổi theo khách. Mỗi nốt chạy đúng được tính combo.'},
  {ic:'😮‍💨',n:'Rượt đuổi: nốt THỞ',need:0,k:['W'],w:'Nốt ↑ (W) trên thanh nhịp: bảo vệ dừng lại THỞ (tư thế chữ T). Thở đúng nhịp không tính combo nhưng bắt buộc phải bấm, bấm sai hoặc lỡ là mất combo.'},
  {ic:'⚡',n:'Lôi đầu: đợt nốt A và S xen kẽ',need:0,k:['tA','tS','tA','tA','tS','tA'],w:'Mỗi đợt Lôi đầu gồm 12 nốt tam giác thưa nhau, trộn ngẫu nhiên: ◀ xanh dương (A, bấm ←) khi sinh viên ném đồ cấm, ▼ vàng (S, bấm ↓) khi sinh viên ném shipper. Nhìn hình tam giác để biết bấm hướng nào; ví dụ trên chỉ là một đợt mẫu. Không có nốt CHẠY / THỞ xen vào. Giống màn Rượt đuổi, combo càng cao (mốc 3 · 6 · 10 · 15) thì nhạc, nốt, cảnh cuộn và đồ vật bay càng nhanh (trừ Nhập môn: tốc độ cố định).'},
- {ic:'🌵',n:'Vượt ngàn chông gai: nốt đặc biệt',need:0,k:['D','W','tA','tS'],w:'Chỉ một lượt duy nhất: 3 sinh viên chồng xe, tổng 11 mạng, màn Rượt đuổi (→ D CHẠY, ↑ W THỞ) và Lôi đầu (◀ A, ▼ S) xen ngẫu nhiên. Mỗi lần bắt được mất 1 mạng: MỌI THỨ ĐỀU NỔ TUNG: mỗi mạng mất là một vụ nổ lửa BÙM!, không còn bay đi, bốc hơi hay nổ khói. Người trên cùng (1 mạng) nổ tung biến mất; người giữa (3 mạng) nổ ở mỗi mạng nhưng giữ nguyên kích thước, mạng thứ 3 nổ tung hẳn; người dưới cùng (7 mạng) nổ ở mỗi mạng, mạng cuối nổ tung là thắng. Bắt xong bảo vệ tự rút về vị trí cũ, mỗi mạng hạ tăng thêm 4% tốc độ (nhân với combo). Để sinh viên thoát hoặc lỡ một nốt Lôi đầu là THẤT BẠI.'},
+ {ic:'🌵',n:'Vượt ngàn chông gai: nốt đặc biệt',need:0,k:['D','W','tA','tS'],w:'Chỉ một lượt duy nhất: tháp 12 tầng sinh viên chồng xe (mỗi tầng 1 mạng, tổng 12 mạng), màn Rượt đuổi (→ D CHẠY, ↑ W THỞ), Lôi đầu (◀ A, ▼ S) và Không hiểu tiếng người (▲ W, ▼ S) xen ngẫu nhiên. Mỗi lần bắt được mất 1 mạng: Mỗi lần bắt được, sinh viên tầng dưới cùng nổ lửa BÙM!, cả tháp phía trên rơi xuống một tầng, đáp xuống đường (bụi, rung, nhún). Người trên cùng (1 mạng) nổ tung biến mất; người giữa (3 mạng) nổ ở mỗi mạng nhưng giữ nguyên kích thước, mạng thứ 3 nổ tung hẳn; người dưới cùng (7 mạng) nổ ở mỗi mạng, mạng cuối nổ tung là thắng. Bắt xong bảo vệ tự rút về vị trí cũ, mỗi mạng hạ tăng thêm 4% tốc độ (nhân với combo). Để sinh viên thoát hoặc lỡ một nốt Lôi đầu là THẤT BẠI.'},
  {ic:'🚬🐶🔪💣',n:'Bốn loại đồ cấm',need:0,k:['S','S','S'],w:'Thuốc lá, thú cưng, vũ khí, bom đều giải giống nhau: ↓ ↓ ↓ (S S S) trong 3 nhịp liên tiếp. Khác nhau chỉ ở lời thoại và hình đồ vật khách mang theo.'},
  {ic:'🐈',n:'Mèo DTU (mưa / gió)',need:1800,k:['A','A','A','A','A','S','S','S','S','S','D','D','S','S','S','S','S','W','W','W'],w:'20 nốt: ← ×5, ↓ ×5, → ×2, ↓ ×5, ↑ ×3. Thua: MƯA, mỗi giây trừ ngẫu nhiên 1.000 / 2.000 / 5.000đ cho đến khi đánh bại được Mèo DTU. Thắng: GIÓ, mỗi giây cộng ngẫu nhiên 1.000 / 2.000 / 5.000đ. Lưu ý: Mèo DTU chỉ xuất hiện 2 lần.'}];
 /* ---------- LƯƠNG (ngoài màn hình) ----------
    Hết mỗi ca trực nhận LƯƠNG = lương theo hạng (LUONG_G, hạng D KHÔNG nhận) + 10% tổng số tiền của ca (nếu tiền dương).
    Lương dồn trong hồ sơ, dùng để MỞ KHOÁ vĩnh viễn từng nốt trong Bảo hiểm xã hội dù chưa đủ thâm niên; giá = giờ thâm niên cần × LUONG_PX. */
 const LUONG_G={S:500000,A:300000,B:150000,C:50000,D:0},LUONG_PCT=.1,LUONG_PX=5000;
+/* PHẦN THƯỞNG TỔNG KẾT cho 2 chế độ phụ (cộng thẳng vào thâm niên + lương trong hồ sơ):
+   NHẬP MÔN: thắng = thưởng như hạng S (SEN_H.S + LUONG_G.S + 10% tiền) + lần ĐẦU TIÊN hoàn thành thưởng thêm IFIRST.
+   VƯỢT NGÀN CHÔNG GAI: mỗi tầng đã hạ +THR.sen giờ +THR.pay đ (thất bại vẫn nhận phần đã hạ); hạ cả tháp 12 tầng thưởng thêm THR.wsen giờ + THR.wpay đ. */
+const IFIRST={sen:24,pay:200000},THR={sen:1,pay:20000,wsen:36,wpay:400000};
 const ckPrice=c=>c.need*LUONG_PX,ckOpen=(c,i,h)=>c.need==0||h>=c.need||PFD.paid.includes(i);
 function ckBuy(i){const c=CK[i],pr=ckPrice(c);if(!c||PFD.paid.includes(i)||(PFD.sen||0)>=c.need||(PFD.pay||0)<pr)return;PFD.pay-=pr;PFD.paid.push(i);pfSave();pfRender()}
 const senUnl=h=>CK.filter(c=>c.need>0&&h>=c.need).length;
@@ -371,12 +377,13 @@ function pfRun(gr,acc){
   if(r.isHi)PFD.hi=m;
   if(PFD.lo==null||m<PFD.lo)PFD.lo=m;
   if(gr!='C'&&gr!='D'&&!MODE.intro)PFD.boom++; // màn kết S/A/B: bảo vệ nổ (ending nhập môn: không nổ)
-  if(MODE.intro)PFD.iw++; // hết 8 lượt không sai lần nào = thắng NHẬP MÔN
-  const s0=PFD.sen||0;PFD.sen=s0+SEN_H[gr];r.sen=SEN_H[gr];r.unl=CK.filter((c,i)=>c.need>s0&&c.need<=PFD.sen&&!PFD.paid.includes(i)).map(c=>c.ic+' '+c.n);
-  r.sal=gr=='D'?0:LUONG_G[gr]+Math.round(Math.max(0,m)*LUONG_PCT);PFD.pay=(PFD.pay||0)+r.sal; // LƯƠNG: hạng D không nhận
+  const ifirst=MODE.intro&&!(PFD.iw>0);if(MODE.intro)PFD.iw++; // hết 8 lượt không sai lần nào = thắng NHẬP MÔN
+  const bs=ifirst?IFIRST.sen:0,bp=ifirst?IFIRST.pay:0;r.bsen=bs;r.bpay=bp; // thưởng lần đầu hoàn thành NHẬP MÔN
+  const s0=PFD.sen||0;PFD.sen=s0+SEN_H[gr]+bs;r.sen=SEN_H[gr];r.unl=CK.filter((c,i)=>c.need>s0&&c.need<=PFD.sen&&!PFD.paid.includes(i)).map(c=>c.ic+' '+c.n);
+  r.sal=gr=='D'?0:LUONG_G[gr]+Math.round(Math.max(0,m)*LUONG_PCT);PFD.pay=(PFD.pay||0)+r.sal+bp; // LƯƠNG: hạng D không nhận
   pfSave();return r}
 const pfEndHtml=E=>{const r=E&&E.pf;if(!r)return'';
-  return (MODE.intro?'<p><b style="color:#80ed99">✅ Hoàn thành NHẬP MÔN BẢO VỆ</b></p>':'')+`<p>Điểm kỷ lục: <b>${pfN(r.sc)}</b>${r.isRec?' <b style="color:#ffd166">🏆 KỶ LỤC MỚI!</b>':` (cao nhất: ${pfN(PFD.best)})`}${r.isHi&&!r.first?'<br><b style="color:#80ed99">💰 Số tiền cao nhất mới!</b>':''}</p><p>👤 <b>${esc(pfName())}</b><br>🎖 Thâm niên: <b style="color:#a0c4ff">+${r.sen} giờ</b> (tổng ${senFmt(PFD.sen)})<br>💵 Lương: <b style="color:#80ed99">${r.sal?'+'+pfN(r.sal)+'đ':'hạng D không nhận lương'}</b> (tổng ${pfN(PFD.pay)}đ)${r.unl&&r.unl.length?'<br><b style="color:#ffd166">📜 Mở khoá Bảo hiểm xã hội: '+r.unl.join(', ')+'</b>':''}</p>`};
+  return (MODE.intro?'<p><b style="color:#80ed99">✅ Hoàn thành NHẬP MÔN BẢO VỆ</b></p>':'')+`<p>Điểm kỷ lục: <b>${pfN(r.sc)}</b>${r.isRec?' <b style="color:#ffd166">🏆 KỶ LỤC MỚI!</b>':` (cao nhất: ${pfN(PFD.best)})`}${r.isHi&&!r.first?'<br><b style="color:#80ed99">💰 Số tiền cao nhất mới!</b>':''}</p><p>👤 <b>${esc(pfName())}</b>${MODE.intro?'<br><b style="color:#ffd166">🎁 PHẦN THƯỞNG TỔNG KẾT</b>':''}<br>🎖 Thâm niên: <b style="color:#a0c4ff">+${r.sen} giờ</b> (tổng ${senFmt(PFD.sen)})<br>💵 Lương: <b style="color:#80ed99">${r.sal?'+'+pfN(r.sal)+'đ':'hạng D không nhận lương'}</b> (tổng ${pfN(PFD.pay)}đ)${r.bsen||r.bpay?'<br><b style="color:#ffd166">🏅 Thưởng lần đầu hoàn thành: +'+r.bsen+' giờ · +'+pfN(r.bpay)+'đ</b>':''}${r.unl&&r.unl.length?'<br><b style="color:#ffd166">📜 Mở khoá Bảo hiểm xã hội: '+r.unl.join(', ')+'</b>':''}</p>`};
 const pfEl=document.getElementById('pfp');let pfArm=0;
 let pfView='pf';
 const KL={D:'→ D',A:'← A',W:'↑ W',S:'↓ S','□':'□ mồi',tA:'◀ A',tS:'▼ S'};
@@ -405,8 +412,9 @@ function pfRender(){
    <div class="pc w"><small>🏁 CÁN ĐÍCH <i style="opacity:.7;font-style:normal">(số lần bắt được sinh viên, mọi chế độ; cũng cộng vào số lần bị phát nổ)</i></small><b class="v">${pfN(p.gym||0)}</b></div>
    <div class="pc t"><small>🚫 Khách bị từ chối</small><b class="v">${pfN(p.rej)}</b></div>
    <div class="pc t"><small>💥 Số lần bản thân bị phát nổ <i style="opacity:.7;font-style:normal">(tính cả màn kết và nụ hôn của Tổng tài)</i></small><b class="v">${pfN(p.boom)}</b></div>
-   <div class="pc t"><small>🐔 Số lần hóa thú <i style="opacity:.7;font-style:normal">(tính cả khi không từ chối khách)</i></small><b class="v">${pfN(p.beast)}</b></div>
+   <div class="pc t"><small>🐔 Số lần hóa thú <i style="opacity:.7;font-style:normal">(tính cả khi không từ chối khách và màn Không hiểu tiếng người: mỗi nốt đúng +1, đòn kết gọi cả 5 loài +5)</i></small><b class="v">${pfN(p.beast)}</b></div>
    <div class="pc t"><small>🎓 Nhập môn (thắng / thua)</small><b class="v"><span style="color:#80ed99">${pfN(p.iw)}</span> / <span style="color:#ff8a8a">${pfN(p.il)}</span></b></div>
+    <div class="pc t"><small>🌵 Vượt ngàn chông gai <i style="opacity:.7;font-style:normal">(số lần hạ cả tháp 12 tầng)</i></small><b class="v">${pfN(p.tw||0)}</b></div>
   </div>
   <div class="pf2"><small>Đã hoàn thành ${p.runs} ca trực · Điểm kỷ lục = tiền ÷${REC.mny} + %chính xác ×${REC.acc} + combo cao nhất ×${REC.cmb} + ${REC.ctc}/lần bắt SV − ${REC.esc}/lần để thoát · thưởng hạng (S ${REC.gr.S} · A ${REC.gr.A} · B ${REC.gr.B})</small><button id="pfr" class="${pfArm?'arm':''}">${pfArm?'Bấm lần nữa để xoá':'Xoá hồ sơ'}</button></div>`;
   document.getElementById('pfx').onclick=pfClose;
@@ -534,7 +542,7 @@ const VG=.5,
 // chọn ngẫu nhiên (không lặp lại liền tiếp một loài), phát tiếng và bật hiệu ứng hình
 function shout(t){
   if(S.shoutT!=null&&t-S.shoutT<.1)return;
-  const a=P(SHOUTS.filter(x=>x!==S.shoutA));S.shoutA=a;S.shoutT=t;a.fn(t);PFD.beast=(PFD.beast||0)+1;pfSave()} // hóa thú: tính mỗi lần bấm/vuốt TỪ CHỐI (↑/↓), dù không có khách nào bị từ chối
+  const a=P(SHOUTS.filter(x=>x!==S.shoutA));S.shoutA=a;S.shoutT=t;a.fn(t);PFD.beast=(PFD.beast||0)+1;pfSave()} // hóa thú: tính mỗi lần bấm/vuốt TỪ CHỐI (↑/↓), dù không có khách nào bị từ chối (màn Không hiểu tiếng người tính riêng ở aniCall / aniFinale)
 const sfxKey=k=>{if(k!='no'){S.state=='play'?ticketSfx(now()):paper(now())}else if(S.state=='play')shout(now());else whistle(now())};
 // âm thanh theo hình học của hiệu ứng bấm (chồng lên tiếng giấy / còi)
 function shapeSfx(sh,t){
@@ -742,6 +750,7 @@ function banNo(c,t){
 function judge(key){
   if(S.paused||S.lose)return;
   const SWK={sR:'give',sL:'punch',sU:'no',sD:'no'};let strict=null;if(SWK[key]){strict=key;key=SWK[key]}
+  if(S.state=='chase'&&S.ch&&S.ch.ani){if(strict=='sU')aniCall('W');else if(strict=='sD')aniCall('S');return} // KHÔNG HIỂU TIẾNG NGƯỜI: chỉ W (lướt lên) và S (lướt xuống), phím khác bỏ qua
   if(S.state=='chase'&&(strict=='sL'||strict=='sD')){thornZap(strict=='sL'?'a':'s');return} // ← / A và ↓ / S không phải hành động của màn rượt đuổi: bỏ qua, không tính, không phạt
   if(S.state=='chase'){chaseIn(key=='no'?'R':'L');return}
   if(S.state!='play')return;if(!(S.cust&&S.cust.sk=='tt'&&!S.cust.done))sfxKey(key);const c=S.cust,t=tj();if(!c||c.done){setLose('SỚM!',1);return}
@@ -756,7 +765,7 @@ function judge(key){
     if(c.allow){fail(c,why(c),'back');return}
     const dt=t-c.d1;if(dt<-EW()){setLose('SỚM!',1);return}
     hit(Math.abs(dt),c);burst(cl(cx(c,t),80,480),300,'#e2e8f0',12,200);c.done=true;c.rt=t;S.ok++;pfRej();
-    if(S.turn==1&&S.chases<1&&t<S.turnStart+TLEN-5&&Math.random()<.35){c.res='run';c.asw=Math.random()<.5?1:0;startChase(c)}else{c.res='back';c.fly=1;flySfx(t);burst(cl(cx(c,t),80,480),250,'#a0c4ff',16,320);burst(cl(cx(c,t),80,480),250,'#ffd166',10,260)}
+    if(S.turn==1&&S.chases<1&&t<S.turnStart+TLEN-5&&Math.random()<.35){c.res='run';c.asw=P([0,1,2]);startChase(c)}else{c.res='back';c.fly=1;flySfx(t);burst(cl(cx(c,t),80,480),250,'#a0c4ff',16,320);burst(cl(cx(c,t),80,480),250,'#ffd166',10,260)}
     return}
   if(c.stage==0){
     const dt=t-c.d1;if(dt<-EW()){setLose('SỚM!',1);return}
@@ -861,7 +870,7 @@ function endStart(gr,acc,lostB,rk){
   if(MODE.intro)gr='S'; // thắng NHẬP MÔN BẢO VỆ = ending hạng S riêng
   const t=now();PT.length=0;RP.length=0;
   const ks=Array.from({length:20},(_,i)=>i).sort(()=>Math.random()-.5);
-  S.end={gr,acc,lostB,rk,t0:t,ks,h:{},bh:[{},{},{}],gx:gr=='B'?300:330,tc:2.75,intro:MODE.intro?1:0,dur:MODE.intro?7.6:{S:6.8,A:6.8,B:6.4,C:7.6,D:7.8}[gr]};S.end.pf=pfRun(gr,acc);
+  S.end={gr,acc,lostB,rk,t0:t,ks,h:{},bh:[{},{},{}],gx:gr=='B'?300:330,tc:2.75,intro:MODE.intro?1:0,dur:MODE.intro?8.6:{S:6.8,A:6.8,B:6.4,C:7.6,D:7.8}[gr]};S.end.pf=pfRun(gr,acc);
   Object.assign(S,{state:'ending',fx:[],say:null,fly:null,cust:null,cs:[],pen:null,combo:0});
   ov.hidden=true;ov.className='';ov.innerHTML=''}
 function endResult(){
@@ -871,9 +880,10 @@ function endResult(){
   document.getElementById('go').onclick=begin;document.getElementById('mn').onclick=toMenu}
 function endTick(t){
   const E=S.end,e=t-E.t0,gr=E.gr;
-  if(E.intro){
-    if(!E.f1&&e>=1.7){E.f1=1;[523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.11,.4,'triangle',.17))}
-    if(!E.f4&&e>=2.9){E.f4=1;[784,988,1175,1568].forEach((f,i)=>tone(f,t+i*.09,.5,'triangle',.15));vib([80,40,80,40,200])}
+  if(E.intro){ // đoạn đầu như ending S/A (đi ra, T-pose, nhắm mắt); thay vì nổ: màn đỏ + đen dâng lên, hiện QUỶ MÔN QUAN
+    if(!E.f1&&e>=1.7){E.f1=1;tone(120,t,1.4,'sawtooth',.16,700);tone(60,t,1.4,'sine',.3,300)}
+    if(!E.q1&&e>=3.1){E.q1=1;tone(70,t,1.5,'sawtooth',.14,35);tone(46,t,1.8,'sine',.3,30);vib([100,50,100])}
+    if(!E.q2&&e>=5.1){E.q2=1;tone(98,t,1.6,'sine',.35,49);tone(65,t,1.8,'sawtooth',.14,40);[185,175,147].forEach((f,i)=>tone(f,t+i*.18,.6,'triangle',.1));vib([200,60,200])}
     if(e>=E.dur)endResult();return}
   if(gr=='D'){ // ÂM TIỀN: bảo vệ phồng lên nhưng tịt ngòi, 3 tòa trường nổ lần lượt
     if(!E.f1&&e>=1.7){E.f1=1;tone(120,t,1.4,'sawtooth',.16,700);tone(60,t,1.4,'sine',.3,300)}
@@ -933,28 +943,31 @@ function drawEnding(t){
   if(E.intro){
     endBg(t,0);endBooth();
     const cy=gy-70;
-    // bảo vệ đi ra rồi nhảy mừng
+    // đoạn đầu giống ending hạng S/A: bảo vệ đi ra, dang tay T-pose phát sáng rồi nhắm mắt (không nổ)
     if(e<1.3){const p=e/1.3;endGuard(575-(575-gx)*p,gy-Math.abs(Math.sin(e*14))*4,t,{flip:1,run:1,a:cl(e/.25)})}
-    else{const j=e>=1.7?Math.abs(Math.sin((e-1.7)*6))*26:0;
-      if(e>=1.7){const r=70+10*Math.sin(t*6),gd=g.createRadialGradient(gx,cy,5,gx,cy,r*2);
-        gd.addColorStop(0,'rgba(255,230,120,.85)');gd.addColorStop(1,'rgba(255,200,60,0)');
-        g.fillStyle=gd;g.beginPath();g.arc(gx,cy-j*.5,r*2,0,7);g.fill();
-        g.strokeStyle='#ffd166';g.lineWidth=4;g.lineCap='round';
-        for(let i=0;i<14;i++){const an=i*6.283/14+t*1.5;g.beginPath();g.moveTo(gx+Math.cos(an)*r*.9,cy-j*.5+Math.sin(an)*r*.9);g.lineTo(gx+Math.cos(an)*r*1.5,cy-j*.5+Math.sin(an)*r*1.5);g.stroke()}}
-      endGuard(gx,gy-j,t,{sc:e>=1.7?1.08:1})}
-    // sinh viên chạy tới vỗ tay, nhảy theo
-    const pc=cl((e-1.2)/1);
-    if(pc>0)for(let i=0;i<7;i++){const right=i>=2,off=(1-easeO(pc))*260*(right?1:-1);
-      const x=right?740+(i-2)*78:130+i*95;
-      endStu(x+off,gy+(i%2?6:-4),E.ks[i+1],right?1:0,e>=1.7?Math.abs(Math.sin(t*9+i*1.3))*14:Math.abs(Math.sin(t*14+i))*2.5,0)}
-    // confetti
-    if(e>=1.7){const cols=['#ffd166','#ff4d6d','#80ed99','#4cc9f0','#f8f9fa','#c77dff'],T=e-1.7;
-      for(let i=0;i<70;i++){const x=(i*137.5)%W+Math.sin(T*2+i)*14,y=((T*(110+(i%5)*35)+i*61)%520)-40;
-        if(T*(110+(i%5)*35)+i*61<0)continue;g.fillStyle=cols[i%6];g.fillRect(x,y,6,9*(.4+Math.abs(Math.sin(T*5+i))))}}
-    endBanner(t,E.t0+2.2,ENDI,40,'#80ed99');
-    // dấu hạng S
-    if(e>=2.9){const a=e-2.9,k=1+.6*Math.max(0,1-a/.25);g.save();g.globalAlpha=cl(a/.12);g.translate(W/2+130,245);g.rotate(-.08);g.scale(k,k);
-      tx('S',0,0,110,'#ffd166','center');g.restore()}}
+    else{
+      const p=e>=1.7?cl((e-1.7)/1.4):0,ep=p*p;
+      if(p>0){const r=40+ep*150,gd=g.createRadialGradient(gx,cy,5,gx,cy,r);
+        gd.addColorStop(0,'rgba(255,230,120,.9)');gd.addColorStop(1,'rgba(255,200,60,0)');
+        g.fillStyle=gd;g.beginPath();g.arc(gx,cy,r,0,7);g.fill();
+        g.strokeStyle='#ffd166';g.lineWidth=5;g.lineCap='round';
+        for(let i=0;i<16;i++){const an=i*6.283/16+t*2,r1=r*.5,r2=r*(.9+.3*Math.sin(t*20+i));g.beginPath();g.moveTo(gx+Math.cos(an)*r1,cy+Math.sin(an)*r1);g.lineTo(gx+Math.cos(an)*r2,cy+Math.sin(an)*r2);g.stroke()}}
+      const sc2=1+ep*.3,jx=R(-1,1)*p*6,sx=1+ep*.18;
+      if(p>0)endT(gx+jx,gy,p<.5?'t0':'t1',sx,sc2);else endGuard(gx,gy,t,{})}
+    // màn ĐỎ rồi ĐEN dâng từ dưới lên (mép sóng lửa), sau đó hiện chữ
+    if(e>=3.1){
+      const wv=(t0,d,col,ph)=>{if(e<t0)return;const y=490*(1-easeO((e-t0)/d));g.fillStyle=col;g.beginPath();g.moveTo(0,470);
+        for(let x=0;x<=W;x+=16)g.lineTo(x,y-14+Math.sin(x*.03+t*5+ph)*14+Math.sin(x*.09+t*9)*6);
+        g.lineTo(W,470);g.closePath();g.fill()};
+      wv(3.1,1.1,'#e5383b',0);wv(3.3,1.1,'#7a0510',1.7);wv(3.5,1.1,'#000',3.1);
+      if(e>=4.4){const T=e-4.4,ga=cl(T/.8)*(.5+.08*Math.sin(t*3)),gd=g.createRadialGradient(W/2,330,20,W/2,330,430);
+        gd.addColorStop(0,'rgba(220,20,30,'+ga.toFixed(3)+')');gd.addColorStop(1,'rgba(0,0,0,0)');
+        g.fillStyle=gd;g.fillRect(0,0,W,450);
+        for(let i=0;i<36;i++){const u=T*(40+(i%5)*18)+i*53,x=(i*97)%W+Math.sin(T*2+i)*12,y=450-(u%500);
+          g.globalAlpha=.75*(1-(u%500)/500);g.fillStyle=i%3?'#ff4d2e':'#ffd166';g.fillRect(x,y,2+i%3,2+i%3)}g.globalAlpha=1}
+      if(e>=4.6){const a=e-4.6;g.save();g.globalAlpha=cl(a/.25);tx('ĐÃ NHẬP MÔN',W/2,185,36,'#f1f5f9','center','#000');g.restore()}
+      if(e>=5.1){const a=e-5.1,k=1+.55*Math.max(0,1-a/.3);g.save();g.globalAlpha=cl(a/.12);g.translate(W/2+(a<.6?R(-3,3):0),290);g.scale(k,k);
+        g.shadowColor='#ff1e2d';g.shadowBlur=26+10*Math.sin(t*6);tx('QUỶ MÔN QUAN',0,0,76,'#ff2d3d','center','#000');g.restore()}}}
   else if(gr=='C'){
     const sc=e*340;endBg(t,sc);
     const P=ee=>{if(ee<0)return-240;let x=-240+890*easeO(ee/1.8);if(ee>5.4)x+=Math.pow(ee-5.4,2)*520;return x};
@@ -1122,6 +1135,7 @@ function rideDraw(c,x,y,bob,t,sp){
   if(c.sk=='tt')return ttDraw(c,x,y,t);
   if(c.sk=='mc')return mcDraw(c,x,y,t);
   if(c.sk=='cat'||c.sk=='smurf'||c.sk=='poop')return creatureDraw(c,x,y,bob,t);
+  if(c.tw&&c.tw.ids.every(i=>sprOk('s'+i%20)))return towerDraw(c,x,y,bob,t);
   if(c.sk&&c.sk=='rev'?sprOk('s'+((c.bm||0)%20)):c.sk&&c.bm3.every(i=>sprOk('s'+i%20)))return rideSeq(c,x,y,bob,t);
   const k=c.kind=='ship'?'d'+((c.bm||0)%3):'s'+((c.bm||0)%20);
   if(!sprOk(k))return rideDrawOld(c,x,y,bob,t,sp);
@@ -1160,6 +1174,17 @@ function ttDraw(c,x,y,t){
   const sp=(t*3)%1;g.fillStyle='rgba(255,243,176,'+(1-sp)+')';g.fillRect(24+sp*10-2,-148-sp*14,4,4);g.fillRect(-30-sp*8-2,-130-sp*10,4,4);
   g.restore();
   card(x-47,gy-hop-204,'TỔNG TÀI','#ffd166',94)}
+/* THÁP 12 TẦNG (chế độ Chông gai): tầng 0 = dưới cùng (vẽ sau, đè lên), tầng cao hơn lắc nhiều hơn; tầng trên cùng nổ thì cả tháp nảy nhẹ */
+function towerDraw(c,x,y,bob,t){
+  const w=c.tw,e=t-w.t,FT=.2,lt=e-FT;
+  const drop=e>=0&&e<FT?TWDY*(1-(e/FT)*(e/FT)):0; // sau khi tầng dưới nổ: cả tháp đang lơ lửng cao hơn 1 tầng, rơi xuống
+  if(e>=FT&&!w.landed){w.landed=1;const tn=now();burst(x-20,352,'#cfd4da',10,220);burst(x+30,352,'#b8a58a',8,200);tone(90,tn,.18,'sine',.3,40);nz(tn,500,.15,.25,'lowpass',.8);S.shake=tn;vib(40)} // đáp: bụi, tiếng bịch, rung màn hình
+  const land=lt>=0&&lt<.6?Math.exp(-lt*8)*Math.sin(lt*26):0; // đáp xong: các tầng trên nén xuống rồi nảy lên, tầng càng cao càng nhún nhiều
+  for(let i=w.n-1;i>=0;i--){
+    const q=SPR['s'+(w.ids[i]%20)],pw=q.width/2*.92*TWK,ph=q.height/2*.92*TWK;
+    const px=x+Math.sin(t*4+i*.9)*i*.35,py=y+16-i*TWDY-bob*(1+i*.12)-drop+land*i*TWDY*.12;
+    g.drawImage(q,px-pw/2,py-ph,pw,ph);
+    if(i==0)card(px+26,py-ph-2,'SV','#fff',36)}}
 function rideSeq(c,x,y,bob,t){
   if(c.sk=='rev'){
     const q=SPR['s'+((c.bm||0)%20)],w=q.width/2,h=q.height/2;
@@ -1217,19 +1242,25 @@ function shoutFace(sh){
   const o=sh.e<sh.a.d?.55+.45*Math.abs(Math.sin(sh.e*18)):.2;
   g.strokeStyle='#10141d';g.lineWidth=3.2;g.lineCap='round';g.beginPath();g.moveTo(558,188);g.lineTo(544,193.5);g.stroke();
   g.fillStyle='#7a1f1f';g.lineWidth=1.6;g.beginPath();g.ellipse(549,204,3+2.5*o,2+5*o,0,0,7);g.fill();g.stroke()}
+// mặt giận trên sprite T-pose của bảo vệ ở màn rượt đuổi (vẽ theo toạ độ điểm ảnh của sprite): lông mày nhíu, miệng há ra khép vào theo nhịp hét
+function shoutFaceT(sh,x,y){
+  const o=sh.e<sh.a.d?.55+.45*Math.abs(Math.sin(sh.e*18)):.2;
+  g.save();g.translate(x,y);g.scale(1.2,1.2);g.translate(-58.75,-150);g.scale(.5,.5);
+  g.strokeStyle='#10141d';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(105,21);g.lineTo(116,27);g.moveTo(133,21);g.lineTo(122,27);g.stroke();
+  g.fillStyle='#7a1f1f';g.lineWidth=2.4;g.beginPath();g.ellipse(119,41,4+3.5*o,2+6*o,0,0,7);g.fill();g.stroke();g.restore()}
 // vạch toả ra từ miệng, sóng âm lan về phía khách và chữ tượng thanh bật lên
-function shoutFx(sh,t){
-  const a=sh.a,e=sh.e,p=cl(e/(a.d+.15)),al=1-p*p,mx=551,my=203;
+function shoutFx(sh,t,mx=551,my=203,dr=1){ // dr=1: toả sang trái (bảo vệ trong bốt) · dr=-1: toả sang phải (màn rượt đuổi)
+  const a=sh.a,e=sh.e,p=cl(e/(a.d+.15)),al=1-p*p;
   g.save();g.globalAlpha=al;g.lineCap='round';
   for(let i=-3;i<=3;i++){
-    const an=Math.PI+i*.3,r1=18+p*22,r2=r1+16+14*(1-p),c=Math.cos(an),s=Math.sin(an);
+    const an=(dr>0?Math.PI:0)+i*.3,r1=18+p*22,r2=r1+16+14*(1-p),c=Math.cos(an),s=Math.sin(an);
     g.beginPath();g.moveTo(mx+c*r1,my+s*r1);g.lineTo(mx+c*r2,my+s*r2);
     g.strokeStyle='#10141d';g.lineWidth=9;g.stroke();g.strokeStyle=a.col;g.lineWidth=5;g.stroke()}
   g.lineWidth=4;g.strokeStyle='#fff';
-  for(let k=0;k<3;k++){const r=22+((e*230+k*36)%120);g.globalAlpha=al*(1-r/150);g.beginPath();g.arc(mx,my,r,Math.PI*.74,Math.PI*1.26);g.stroke()}
+  for(let k=0;k<3;k++){const r=22+((e*230+k*36)%120);g.globalAlpha=al*(1-r/150);g.beginPath();if(dr>0)g.arc(mx,my,r,Math.PI*.74,Math.PI*1.26);else g.arc(mx,my,r,-Math.PI*.26,Math.PI*.26);g.stroke()}
   g.globalAlpha=al;
   const pop=cl(e/.12),sc=1+.7*Math.pow(1-pop,2);
-  g.translate(445,186-p*18);g.rotate(-.12+Math.sin(e*40)*.03*(1-p));g.scale(sc,sc);
+  g.translate(cl(mx-106*dr,110,W-110),my-17-p*18);g.rotate(-.12+Math.sin(e*40)*.03*(1-p));g.scale(sc,sc);
   g.font='34px serif';g.textAlign='center';g.fillText(a.ic,0,-34);
   tx(a.tx,0,0,30,a.col,'center');
   g.restore()}
@@ -1440,45 +1471,54 @@ const lab=()=>{},chRate=()=>MODE.intro?.8:CHR[lv()]*(MODE.thorn&&S.th?1+THB*S.th
    CHW: 15 đoạn, mỗi đoạn 30 nốt [giây trong bài, 'L' = CHẠY | 'R' = THỞ] lấy từ các cú đánh của bài (phân tích tự động, canh theo lưới nốt móc đơn),
    mỗi 10 nốt có 3 nốt THỞ chọn ở chỗ trầm nhất. Mỗi lần rượt đuổi dùng 1 đoạn kế tiếp. Nhạc phát từ gần đoạn đó; lên combo thì nhạc (và nốt) chạy nhanh hơn (CHR). */
 const CHW=JSON.parse('[[[1.447,"L"],[2.085,"L"],[2.724,"R"],[3.363,"L"],[4.001,"R"],[4.64,"L"],[4.959,"L"],[5.278,"R"],[5.597,"L"],[5.917,"L"],[6.236,"L"],[6.555,"R"],[6.875,"L"],[7.194,"L"],[7.513,"L"],[7.832,"R"],[8.152,"L"],[8.471,"L"],[8.79,"L"],[9.109,"R"],[9.429,"L"],[9.748,"L"],[10.067,"L"],[10.387,"R"],[10.706,"L"],[11.025,"R"],[11.344,"L"],[11.664,"L"],[11.983,"L"],[12.302,"R"]],[[12.621,"L"],[12.941,"R"],[13.26,"L"],[13.579,"L"],[13.899,"L"],[14.218,"R"],[14.537,"L"],[14.856,"L"],[15.176,"L"],[15.495,"R"],[15.814,"L"],[16.133,"L"],[16.453,"L"],[16.772,"R"],[17.091,"L"],[17.411,"L"],[17.73,"L"],[18.049,"R"],[18.368,"L"],[18.688,"R"],[19.007,"L"],[19.326,"R"],[19.646,"L"],[19.965,"L"],[20.284,"L"],[20.603,"R"],[20.923,"L"],[21.242,"L"],[21.561,"L"],[21.88,"R"]],[[22.2,"L"],[22.519,"L"],[22.838,"L"],[23.158,"L"],[23.477,"L"],[23.796,"R"],[24.115,"L"],[24.435,"R"],[24.754,"L"],[25.073,"R"],[25.392,"L"],[25.712,"L"],[26.031,"L"],[26.35,"R"],[26.67,"L"],[26.989,"L"],[27.308,"L"],[27.627,"R"],[27.947,"L"],[28.266,"R"],[28.585,"L"],[28.904,"R"],[29.224,"L"],[29.543,"R"],[29.862,"L"],[30.182,"L"],[30.501,"L"],[30.82,"L"],[31.139,"L"],[31.459,"R"]],[[31.778,"L"],[32.097,"R"],[32.416,"L"],[32.736,"R"],[33.055,"L"],[33.374,"L"],[33.694,"L"],[34.013,"L"],[34.332,"L"],[34.651,"R"],[34.971,"L"],[35.29,"R"],[35.609,"L"],[35.929,"R"],[36.248,"L"],[36.567,"L"],[36.886,"L"],[37.206,"L"],[37.525,"L"],[37.844,"R"],[38.163,"L"],[38.483,"R"],[38.802,"L"],[39.121,"L"],[39.441,"R"],[39.76,"L"],[40.079,"L"],[40.398,"R"],[40.718,"L"],[41.037,"L"]],[[41.356,"L"],[41.675,"L"],[41.995,"L"],[42.314,"R"],[42.633,"L"],[42.953,"R"],[43.272,"L"],[43.591,"R"],[43.91,"L"],[44.23,"L"],[44.549,"L"],[44.868,"R"],[45.187,"L"],[45.507,"L"],[45.826,"L"],[46.145,"R"],[46.784,"L"],[47.103,"L"],[47.422,"R"],[47.742,"L"],[48.061,"L"],[48.38,"L"],[48.699,"R"],[49.019,"L"],[49.338,"L"],[49.657,"L"],[49.977,"R"],[50.296,"L"],[50.615,"R"],[50.934,"L"]],[[51.254,"L"],[51.573,"L"],[51.892,"R"],[52.211,"L"],[52.531,"R"],[52.85,"L"],[53.169,"L"],[53.489,"L"],[53.808,"R"],[54.127,"L"],[54.446,"L"],[54.766,"L"],[55.085,"R"],[55.404,"L"],[55.724,"R"],[56.043,"L"],[56.362,"R"],[56.681,"L"],[57.001,"L"],[57.32,"L"],[57.958,"L"],[58.278,"L"],[58.597,"L"],[58.916,"R"],[59.236,"L"],[59.555,"R"],[59.874,"L"],[60.513,"L"],[60.832,"R"],[61.151,"L"]],[[67.217,"L"],[67.537,"L"],[67.856,"R"],[68.175,"L"],[68.494,"R"],[68.814,"L"],[69.133,"R"],[69.452,"L"],[69.772,"L"],[70.091,"L"],[70.41,"L"],[70.729,"L"],[71.049,"R"],[71.368,"L"],[71.687,"R"],[72.007,"L"],[72.326,"L"],[72.645,"L"],[72.964,"R"],[73.284,"L"],[73.922,"L"],[74.241,"R"],[74.561,"L"],[74.88,"L"],[75.199,"L"],[75.519,"R"],[75.838,"L"],[76.157,"L"],[76.476,"L"],[76.796,"R"]],[[85.416,"L"],[85.735,"L"],[86.055,"L"],[86.374,"R"],[86.693,"L"],[87.012,"L"],[87.651,"R"],[87.97,"L"],[88.289,"R"],[88.609,"L"],[88.928,"L"],[89.247,"L"],[89.567,"R"],[89.886,"L"],[90.205,"L"],[90.524,"L"],[90.844,"R"],[91.163,"L"],[91.482,"R"],[91.802,"L"],[92.121,"L"],[92.44,"L"],[92.759,"R"],[93.079,"L"],[93.398,"R"],[93.717,"L"],[94.036,"R"],[94.356,"L"],[94.675,"L"],[94.994,"L"]],[[95.314,"L"],[95.633,"L"],[95.952,"R"],[96.271,"L"],[96.591,"R"],[96.91,"L"],[97.229,"R"],[97.548,"L"],[97.868,"L"],[98.187,"L"],[98.506,"L"],[98.826,"L"],[99.145,"L"],[99.464,"L"],[99.783,"R"],[100.103,"L"],[100.422,"R"],[100.741,"L"],[101.06,"R"],[101.38,"L"],[101.699,"L"],[102.018,"L"],[102.338,"R"],[102.657,"L"],[102.976,"R"],[103.295,"L"],[103.615,"L"],[103.934,"R"],[104.253,"L"],[104.572,"L"]],[[104.892,"L"],[105.211,"L"],[105.53,"L"],[105.85,"L"],[106.169,"R"],[106.488,"L"],[106.807,"R"],[107.127,"L"],[107.446,"L"],[107.765,"R"],[108.085,"L"],[108.404,"L"],[108.723,"R"],[109.042,"L"],[109.362,"R"],[109.681,"L"],[110.0,"L"],[110.319,"R"],[110.639,"L"],[110.958,"L"],[111.277,"L"],[111.597,"R"],[111.916,"L"],[112.235,"L"],[112.554,"L"],[112.874,"L"],[113.193,"R"],[113.512,"L"],[113.831,"L"],[114.151,"R"]],[[114.47,"L"],[114.789,"L"],[115.109,"R"],[115.428,"L"],[115.747,"L"],[116.066,"R"],[116.386,"L"],[116.705,"R"],[117.024,"L"],[117.343,"L"],[117.663,"L"],[117.982,"R"],[118.301,"L"],[118.621,"R"],[118.94,"L"],[119.259,"L"],[119.578,"L"],[119.898,"L"],[120.217,"R"],[120.536,"L"],[120.855,"L"],[121.175,"R"],[121.494,"L"],[121.813,"L"],[122.133,"R"],[122.452,"L"],[122.771,"L"],[123.09,"L"],[123.41,"L"],[123.729,"R"]],[[124.048,"L"],[124.368,"L"],[124.687,"R"],[125.006,"L"],[125.325,"R"],[125.645,"L"],[125.964,"L"],[126.283,"L"],[126.602,"R"],[126.922,"L"],[127.241,"L"],[127.56,"L"],[127.88,"L"],[128.199,"R"],[128.518,"L"],[128.837,"L"],[129.157,"R"],[129.476,"L"],[129.795,"R"],[130.114,"L"],[130.434,"L"],[130.753,"R"],[131.072,"L"],[131.392,"R"],[131.711,"L"],[132.03,"L"],[132.349,"L"],[132.669,"R"],[132.988,"L"],[133.307,"L"]],[[133.626,"L"],[133.946,"R"],[134.265,"L"],[134.584,"L"],[134.904,"R"],[135.223,"L"],[135.542,"L"],[135.861,"L"],[136.181,"R"],[136.5,"L"],[136.819,"L"],[137.138,"R"],[137.458,"L"],[137.777,"R"],[138.096,"L"],[138.416,"L"],[138.735,"L"],[139.054,"R"],[139.373,"L"],[139.693,"L"],[140.012,"L"],[140.331,"L"],[140.65,"L"],[141.289,"R"],[141.608,"L"],[141.928,"R"],[142.247,"L"],[142.566,"L"],[142.885,"R"],[143.205,"L"]],[[143.524,"L"],[143.843,"L"],[144.163,"R"],[144.482,"L"],[144.801,"L"],[145.12,"L"],[145.44,"R"],[145.759,"L"],[146.078,"R"],[146.397,"L"],[146.717,"L"],[147.036,"L"],[147.355,"L"],[147.675,"L"],[147.994,"R"],[148.313,"L"],[148.632,"R"],[148.952,"L"],[149.271,"R"],[149.59,"L"],[149.909,"L"],[150.229,"L"],[150.548,"R"],[150.867,"L"],[151.187,"L"],[151.506,"L"],[151.825,"R"],[152.144,"L"],[152.464,"L"],[152.783,"R"]],[[153.102,"L"],[153.421,"L"],[153.741,"R"],[154.06,"L"],[154.379,"R"],[154.699,"L"],[155.018,"L"],[155.337,"L"],[155.656,"R"],[155.976,"L"],[156.295,"L"],[156.614,"R"],[156.933,"L"],[157.253,"L"],[157.572,"R"],[157.891,"L"],[158.211,"L"],[158.53,"L"],[158.849,"R"],[159.168,"L"],[159.488,"L"],[159.807,"R"],[160.126,"L"],[160.446,"L"],[160.765,"L"],[161.084,"L"],[161.403,"R"],[161.723,"L"],[162.042,"R"],[162.361,"L"]]]');
-const CHR={c:1,t:1.08,s4:1.16,s5:1.25,s6:1.35},THB=.04; // THB: mỗi mạng sinh viên đã mất tăng thêm 4% tốc độ (nhân với hệ số combo); tổng 11 mạng nên tối đa ×1,4
-/* ---------- VƯỢT NGÀN CHÔNG GAI: chỉ chơi màn rượt đuổi nối tiếp nhau, thuần giải trí (chỉ THẤT BẠI khi lỡ nốt A-S; không tính hạng / thâm niên / kỷ lục; chỉ cộng THỂ DỤC khi bắt được sinh viên) ---------- */
-/* CHẾ ĐỘ CHÔNG GAI = MỘT LƯỢT DUY NHẤT: 1 "sinh viên" 3 tầng xe chồng lên nhau = 3 MẠNG, truy đuổi và lôi đầu xen ngẫu nhiên.
-   Mỗi lần bảo vệ bắt được (hết truy đuổi hoặc hết đợt lôi đầu) mất 1 mạng: mạng 1 = sinh viên trên cùng bay đi, mạng 2 = sinh viên giữa bốc hơi, mạng 3 = sinh viên dưới cùng phát nổ (thắng).
+const CHR={c:1,t:1.08,s4:1.16,s5:1.25,s6:1.35},THB=.036; // THB: mỗi tầng đã hạ tăng thêm 3,6% tốc độ (nhân với hệ số combo); tổng 12 tầng (tối đa 11 lần tăng) nên tối đa ×1,4
+/* ---------- VƯỢT NGÀN CHÔNG GAI: chỉ chơi màn rượt đuổi nối tiếp nhau, thuần giải trí (chỉ THẤT BẠI khi lỡ nốt A-S; không tính hạng / kỷ lục; có PHẦN THƯỞNG TỔNG KẾT cộng thâm niên + lương theo số tầng đã hạ, xem THR; chỉ cộng THỂ DỤC khi bắt được sinh viên) ---------- */
+/* CHẾ ĐỘ CHÔNG GAI = MỘT LƯỢT DUY NHẤT: 1 THÁP 12 TẦNG sinh viên chồng xe = 12 MẠNG (mỗi tầng 1 mạng), truy đuổi và lôi đầu xen ngẫu nhiên.
+   Mỗi lần bảo vệ bắt được (hết truy đuổi hoặc hết đợt lôi đầu) mất 1 mạng: tầng trên cùng nổ tung trước, lần lượt xuống đến tầng dưới cùng (mạng 12) thì thắng.
    Bắt xong, bảo vệ tự rút ngược về vị trí xuất phát; mỗi mạng đã hạ tăng thêm THB tốc độ. Thất bại (để thoát / lỡ nốt lôi đầu) giữ nguyên. */
+const TWN=12,TWK=.85,TWDY=22; // TWN: số tầng (= số mạng); TWK: tỉ lệ thu nhỏ mỗi tầng; TWDY: khoảng cách dọc giữa 2 tầng (px)
 function thNew(){
   const c=mk(0);c.sk='tri';c.seq=SEQ.tri;c.rh=0;c.ban=null;c.allow=false;c.kind='sv';c.top=null;c.vapT=null;c.ms=null;
   const a=[...Array(20).keys()].sort(()=>Math.random()-.5);c.bm3=a.slice(0,3);c.bm=c.bm3[2];
-  return{top:1,mid:3,bot:7,lives:11,lost:0,c,seg:Math.random()*4|0}} // TỔNG 11 MẠNG: sinh viên trên cùng 1 mạng, giữa 3 mạng, dưới cùng 7 mạng
+  c.tw={n:TWN,ids:a.slice(0,TWN),t:-9}; // THÁP 12 TẦNG: mỗi tầng là 1 sinh viên + 1 xe riêng = 1 mạng; bắt được thì tầng trên cùng nổ
+  return{lives:TWN,lost:0,c,seg:Math.random()*4|0}} // TỔNG 12 MẠNG = 12 TẦNG
 const thAlive=()=>MODE.thorn&&S.th&&S.th.lives>0;
-function thCatch(h,t){ // bắt được: hạ 1 mạng, lần lượt: trên cùng (1) → giữa (3) → dưới cùng (7). MỖI MẠNG ĐỀU NỔ TUNG (không còn bay đi / bốc hơi / nổ khói)
-  const th=S.th,c=h.c,x=chStudX(h);th.lives--;th.lost++;let m;
-  if(th.top>0){th.top--;c.top={t,x,b:1};m='SINH VIÊN TRÊN CÙNG NỔ TUNG!'} // b:1 = biến mất ngay trong vụ nổ, không bay
-  else if(th.mid>0){th.mid--;const k=3-th.mid;c.rh=k+1;c.ms=k>=3?t-1:t;m='SINH VIÊN GIỮA NỔ TUNG! CÒN '+th.mid+'/3 MẠNG'} // k=1,2: nhỏ lại (×0,7 rồi ×0,42) dưới vụ nổ, k=3: biến mất ngay
-  else{th.bot--;m=th.bot>0?'SINH VIÊN DƯỚI NỔ TUNG! CÒN '+th.bot+'/7 MẠNG':'MẠNG CUỐI: SINH VIÊN DƯỚI CÙNG NỔ TUNG!'}
-  startBoom(h,x,340,t,0);fx(m,W/2,118,'#ff9f1c')}
+function thCatch(h,t){ // bắt được: hạ 1 mạng = sinh viên Ở TẦNG DƯỚI CÙNG nổ tung, cả tháp phía trên rơi xuống một tầng rồi đáp (nảy, bụi, rung)
+  const th=S.th,c=h.c,x=chStudX(h),fl=th.lives;th.lives--;th.lost++;c.tw.ids.shift();c.tw.n=th.lives;c.tw.t=t;c.tw.landed=0;
+  const m=th.lives>0?'TẦNG DƯỚI NỔ, THÁP RƠI! CÒN '+th.lives+'/'+TWN:'TẦNG CUỐI NỔ TUNG!';
+  const cy=340+16-130*.92*TWK/2; // tâm tầng dưới cùng (BÙM vẽ ở by-60)
+  startBoom(h,x,cl(cy+60,260,400),t,0);fx(m,W/2,118,'#ff9f1c')}
 function smokePuff(x,t){ // nổ khói: khói xám cuộn lên, không có lửa
   tone(150,t,.35,'sine',.2,60);nz(t,700,.5,.3,'lowpass',.7,mg);S.shake=t;
   for(let i=0;i<34&&PT.length<700;i++){const a=R(0,6.28),v=R(30,200);PT.push({x:x+R(-30,30),y:300+R(-50,20),vx:Math.cos(a)*v*.7,vy:-R(60,230)+Math.sin(a)*v*.3,t,l:R(.7,1.4),c:P(['rgba(95,95,100,.85)','rgba(140,140,145,.8)','rgba(200,200,205,.75)','rgba(60,60,65,.85)']),r:R(9,22)})}}
 const thEnd=h=>h.res=='catch'?(thAlive()?(h.asw?1.5:2.3):1.25):2.6; // sau khi bắt còn mạng: chờ bảo vệ rút về vị trí cũ rồi mới sang lượt rượt tiếp theo
+function thReward(win){ // PHẦN THƯỞNG TỔNG KẾT của VƯỢT NGÀN CHÔNG GAI (chỉ tính một lần cho mỗi lượt chơi)
+  const th=S.th;if(!th)return'';if(th.rw)return th.rw;
+  const fl=th.lost||0,s0=PFD.sen||0,sen=fl*THR.sen+(win?THR.wsen:0),pay=fl*THR.pay+(win?THR.wpay:0);
+  PFD.sen=s0+sen;PFD.pay=(PFD.pay||0)+pay;if(win)PFD.tw=(PFD.tw||0)+1;pfSave();
+  const unl=CK.filter((c,i)=>c.need>s0&&c.need<=PFD.sen&&!PFD.paid.includes(i)).map(c=>c.ic+' '+c.n);
+  return th.rw=`<div class="rc"><p><b style="color:#ffd166">🎁 PHẦN THƯỞNG TỔNG KẾT</b><br>🏢 Số tầng đã hạ: <b>${fl}/${TWN}</b> (mỗi tầng +${THR.sen} giờ · +${pfN(THR.pay)}đ)${win?`<br><b style="color:#ffd166">🏆 Thưởng hạ cả tháp: +${THR.wsen} giờ · +${pfN(THR.wpay)}đ</b>`:''}<br>🎖 Thâm niên: <b style="color:#a0c4ff">+${sen} giờ</b> (tổng ${senFmt(PFD.sen)})<br>💵 Lương: <b style="color:#80ed99">+${pfN(pay)}đ</b> (tổng ${pfN(PFD.pay)}đ)${unl.length?'<br><b style="color:#ffd166">📜 Mở khoá Bảo hiểm xã hội: '+unl.join(', ')+'</b>':''}</p></div>`}
 function thornWin(){
   chaseMus(0);wlRel();S.bank=0;Object.assign(S,{state:'end',cs:[],q:[],cust:null,say:null,fly:null,fx:[],bq:[0],sh:null,banner:null,lose:null});
   ov.className='res';ov.style.backgroundImage='';ov.hidden=false;
-  ov.innerHTML=`<div class="rh"><h1>CHIẾN THẮNG!</h1><p><b style="color:#80ed99">Hạ gục cả 3 sinh viên chồng xe (11 mạng)!</b></p></div><div class="rb"><div class="rc"><p>Đã bắt: <b>${S.catch}</b><br>Combo cao nhất: <b>${S.max}</b></p></div></div><div class="rf"><button id="go">↻ Chơi lại</button><button id="mn" class="ob">⌂ Về màn hình chính</button></div>`;
+  ov.innerHTML=`<div class="rh"><h1>CHIẾN THẮNG!</h1><p><b style="color:#80ed99">Hạ gục cả tháp 12 tầng sinh viên chồng xe (12 mạng)!</b></p></div><div class="rb"><div class="rc"><p>Đã bắt: <b>${S.catch}</b><br>Combo cao nhất: <b>${S.max}</b></p></div>${thReward(1)}</div><div class="rf"><button id="go">↻ Chơi lại</button><button id="mn" class="ob">⌂ Về màn hình chính</button></div>`;
   document.getElementById('go').onclick=begin;
   document.getElementById('mn').onclick=toMenu}
 function thornNext(){
-  const th=S.th||(S.th=thNew()),c=th.c;c.asw=Math.random()<.5?1:0; // ngẫu nhiên: 1 nửa lượt CHẠY/THỞ, 1 nửa lượt BẮN (A) hoặc GỌI (S)
+  const th=S.th||(S.th=thNew()),c=th.c;c.asw=P([0,1,2]); // ngẫu nhiên 1/3: CHẠY/THỞ · BẮN (A)/GỌI (S) · KÊU CAO (W)/KÊU TRẦM (S)
   S.seg=th.seg;S.turn=0;S.cs=[];S.cust=null;S.q=[];S.fly=null;S.sh=null;startChase(c);
-  fx(th.lost?'CÒN '+th.lives+' MẠNG · TĂNG TỐC ×'+(1+THB*th.lost).toFixed(2)+'!':'3 SINH VIÊN · 11 MẠNG!',W/2,150,th.lost?'#4cc9f0':'#ffd166')}
+  fx(th.lost?'CÒN '+th.lives+' MẠNG · TĂNG TỐC ×'+(1+THB*th.lost).toFixed(2)+'!':'THÁP 12 TẦNG · 12 MẠNG!',W/2,150,th.lost?'#4cc9f0':'#ffd166')}
 function startChase(c){
   const t=now(),B0=t+.6,w=CHW[(S.chSeg||0)%CHW.length],rate=chRate(),off=Math.max(0,w[0][0]-1.8);S.chSeg=(S.chSeg||0)+1;
-  const aw=c&&c.asw,asw=!!aw,notes=asw?[]:w.map(([sg,k],i)=>({s:sg,t:B0+(sg-off)/rate,k,r:0,c:PALN[i%PALN.length]}));
+  const aw=c&&c.asw,asw=!!aw,ani=aw==2,notes=asw?[]:w.map(([sg,k],i)=>({s:sg,t:B0+(sg-off)/rate,k,r:0,c:PALN[i%PALN.length]}));
   const spn=[]; // nốt ĐẶC BIỆT (chỉ VƯỢT NGÀN CHÔNG GAI): tính sẵn lúc sinh viên ném đồ cấm (nốt A) hoặc shipper (nốt S), nằm trên thanh nhịp giữa hai nốt thường
-  if(asw){for(let i=0;i<24;i+=2){const sg=w[i][0],ship=Math.random()<.4;spn.push({s:sg,t:B0+(sg-off)/rate,k:ship?'S':'A',r:0,o:thornMkOb(ship)});spn[spn.length-1].o.n=spn[spn.length-1]}} // ĐỢT A-S: 12 nốt thưa (cách 2 nhịp nhạc), không có nốt CHẠY/THỞ nào xen vào
-  S.pauseAt=t;S.chases++;S.ch={t0:t,iv:.38,B0,off,rate,p0:off,tA:B0,notes,sp:spn,asw,gap:2,gx:540,ph:0,res:null,endT:0,c,hits:[0,0,0],bo:MODE.thorn?(S.thSc||0):0,bt:-9,rt:-9,sh:-9,tp:-9};
+  if(asw){for(let i=0;i<24;i+=2){const sg=w[i][0],ship=Math.random()<.4;if(ani){spn.push({s:sg,t:B0+(sg-off)/rate,k:Math.random()<.5?'W':'S',r:0})}else{spn.push({s:sg,t:B0+(sg-off)/rate,k:ship?'S':'A',r:0,o:thornMkOb(ship)});spn[spn.length-1].o.n=spn[spn.length-1]}}} // ĐỢT A-S: 12 nốt thưa (cách 2 nhịp nhạc), không có nốt CHẠY/THỞ nào xen vào
+  S.pauseAt=t;S.chases++;S.ch={t0:t,iv:.38,B0,off,rate,p0:off,tA:B0,notes,sp:spn,asw,ani,an:[],gap:2,gx:540,ph:0,res:null,endT:0,c,hits:[0,0,0],bo:MODE.thorn?(S.thSc||0):0,bt:-9,rt:-9,sh:-9,tp:-9};
   S.state='chase';S.fx=[];say('ĐỨNG LẠI!');chaseMus(1,S.ch)}
 function chaseIn(k){
-  const h=S.ch,t=tj();if(h.res||S.lose||h.asw||t<h.notes[0].t-EC)return;S.k=k=='R'?'no':'give';{const ts=now();h.lk=k;if(k=='R'){breathSfx(ts);h.tp=ts;h.tpn=null;h.sh=-9}else{runSfx(ts);h.tp=-9}} // h.lk = lần bấm gần nhất (L chạy / R thở); THỞ cắt ngay vệt dash // âm thanh + T-pose khi THỞ (mọi chế độ)
+  const h=S.ch,t=tj();if(h.res||S.lose||h.asw)return;
+  if(t<h.notes[0].t-EC){if(k=='R'){const ts=now();breathSfx(ts);h.tp=ts;h.tpn=null;h.sh=-9;h.lk=k}return} // bấm THỞ quá sớm (chưa có nốt): vẫn T-pose + tiếng thở, không phạt
+  S.k=k=='R'?'no':'give';{const ts=now();h.lk=k;if(k=='R'){breathSfx(ts);h.tp=ts;h.tpn=null;h.sh=-9}else{runSfx(ts);h.tp=-9}} // h.lk = lần bấm gần nhất (L chạy / R thở); THỞ cắt ngay vệt dash // âm thanh + T-pose khi THỞ (mọi chế độ)
   const cand=h.notes.filter(m=>!m.r&&t-m.t>=-EC&&t-m.t<=chWin()),pool=cand.some(m=>m.k==k)?cand.filter(m=>m.k==k):cand;
   let n=null,b=9;pool.forEach(m=>{const d=Math.abs(t-m.t);if(d<b){b=d;n=m}});
   if(k=='R')h.tpn=n; // nốt THỞ đang chấm: T-pose phải thu về trước nốt kế tiếp
@@ -1496,9 +1536,10 @@ function pno(f,t,d=.5,v=.2){
   nz(t,Math.min(6000,f*5),.03,v*.35,'bandpass',1.2)}
 function runSfx(t){pno(659.25,t,.28,.22)}
 function breathSfx(t){pno(392,t,.7,.2)}
-function dashFx(t){
-  dashSfx(t);const gx=chGuardX(S.ch);
-  for(let i=0;i<6;i++)burst(gx,300,`hsl(${i*60} 95% 62%)`,5,240)}
+function dashFx(t,big){ // big = đòn FINISH (bắt được): vòng sóng + chớp sáng + bụi cầu vồng lớn hơn
+  dashSfx(t);const h=S.ch,gx=chGuardX(h);
+  if(h){h.dfT=t;h.dfB=big?1:0}
+  for(let i=0;i<(big?14:9);i++)burst(gx,300,`hsl(${i*(big?26:40)} 95% 62%)`,big?8:6,big?330:270)}
 function ghost(x,y,col,t,a){
   const ph=Math.sin(t*14),b=-Math.abs(ph)*4;g.globalAlpha=a;g.strokeStyle=col;g.lineWidth=10;g.lineCap='round';
   g.beginPath();g.moveTo(x,y-34);g.lineTo(x+ph*16,y);g.moveTo(x,y-34);g.lineTo(x-ph*16,y);g.stroke();
@@ -1515,7 +1556,37 @@ function afterimg(x,y,t,n,gap,al,h0){
 function guardRun(x,y,t){const q=SPR['r'+(Math.floor(t*11)%4)];
   if(!sprOk('r0'))return runner(x,y,'#1d3557','#f1c27d',t,'g');
   g.drawImage(q,x-q.width/4,y-q.height/2,q.width/2,q.height/2)}
-function dashTrail(x,y,t,p){afterimg(x,y,t,6,34,.85*(1-p),t*240)}
+/* ---------- SANDEVISTAN: dư ảnh cầu vồng + dải sáng liền mạch sau lưng bảo vệ ----------
+   dash thường: dư ảnh 10 khung + dải ngắn + vạch tốc độ · FINISH (bắt được / gọi thú): dư ảnh 18 khung bám theo quỹ đạo thật, dải cầu vồng dài kéo XUYÊN QUA sinh viên cho tới khi đuôi ra khỏi màn hình */
+const hueAt=(k,t)=>(((t*240+k*45)%360)+360)%360;
+function sandeBand(x1,x2,y,t,al){ // dải từ đuôi (x1, mờ) tới bảo vệ (x2, đậm); dày dần về phía bảo vệ
+  if(x2<=x1||x1>W+60||x2<-60||al<=0)return;
+  const a=Math.max(x1,-60),b=Math.min(x2,W+60),n=Math.max(6,Math.ceil((b-a)/12));g.save();
+  for(let i=0;i<n;i++){const xa=a+(b-a)*i/n,xb=a+(b-a)*(i+1)/n,u=cl(((xa+xb)/2-x1)/(x2-x1)),hh=18+78*u;
+    g.globalAlpha=al*Math.pow(u,1.5);g.fillStyle=`hsl(${hueAt(i*.7,t)} 100% 58%)`;g.fillRect(xa,y-46-hh/2,xb-xa+1,hh)}
+  g.globalAlpha=al*.8;g.fillStyle='#fff';g.fillRect(Math.max(x1+(x2-x1)*.35,-60),y-47,Math.min(x2,W+60)-Math.max(x1+(x2-x1)*.35,-60),3); // lõi trắng mảnh
+  g.restore()}
+function sandeGhosts(y,t,n,xs,al){ // dư ảnh màu: xs(k) = vị trí x của khung thứ k phía sau
+  const fi=Math.floor(t*11);
+  for(let k=n;k>=1;k--){const key='r'+(((fi-k)%4)+4)%4;if(!sprOk(key))return;
+    const q=SPR[key],hue=(Math.round(((t*240+k*45)%360)/30)*30)%360,x=xs(k);if(x<-120||x>W+120)continue;
+    g.globalAlpha=Math.max(0,al*(1-k/(n+1.5)));g.drawImage(tinted(key,hue),x-q.width/4,y-q.height/2,q.width/2,q.height/2)}
+  g.globalAlpha=1}
+function speedLines(x,y,t,al){g.save();g.strokeStyle='#fff';g.lineWidth=3;g.lineCap='round';
+  for(let i=0;i<7;i++){const ye=y-12-i*15,xe=x-34-((t*1100+i*137)%300),ln=70+(i%3)*30;g.globalAlpha=al*(1-((x-xe)/340));g.beginPath();g.moveTo(xe,ye);g.lineTo(xe-ln,ye);g.stroke()}g.restore()}
+function dashTrail(x,y,t,p){ // dash thường
+  const al=.95*(1-p*p),n=10,gap=40*(1-.3*p);if(al<=0)return;
+  sandeBand(x-n*gap-30,x-8,y,t,.55*(1-p));
+  sandeGhosts(y,t,n,k=>x-k*gap,al);
+  speedLines(x,y,t,.7*(1-p))}
+function finishTrail(h,x,y,t){ // FINISH: bám theo quỹ đạo tăng tốc thật của bảo vệ (dshX), chỉ vẽ cho bác bảo vệ
+  const d=h.dsh,e=t-d.t0;if(e<0)return;
+  const n=18,dt=.03,pos=k=>{const tt=t-k*dt;return tt>=d.t0?dshX(h,tt):d.x0-(d.t0-tt)*1100},tail=pos(n)-70;
+  if(tail>W+60)return;
+  const k=cl(e/.12);
+  sandeBand(tail,x-6,y,t,.85*k);
+  sandeGhosts(y,t,n,pos,.95*k);
+  speedLines(x,y,t,.8*k)}
 /* ---------- nổ ở màn rượt đuổi ----------
    bắt được: sinh viên nổ tung rồi kết thúc ngay; để thoát: bảo vệ nổ tung, cả đám sinh viên ùa ra, trừ 50% điểm */
 function boomSfx(t){tone(110,t,.6,'sawtooth',.45,28);tone(60,t,.7,'sine',.5,25);nz(t,900,.6,.7,'lowpass',.7,mg);nz(t+.02,3000,.25,.25,'highpass',.7,mg)}
@@ -1585,7 +1656,7 @@ function thornBarDraw(h,t){const b=h.bar;if(h.res!='barrage'||!b)return;
 function thornFail(m='Lỡ nốt LÔI ĐẦU! Sinh viên ném liên hoàn, bảo vệ nổ tung.'){
   chaseMus(0);wlRel();S.bank=0;S.combo=0;Object.assign(S,{state:'end',cs:[],q:[],cust:null,say:null,fly:null,fx:[],bq:[0],sh:null,banner:null,lose:null});
   ov.className='res';ov.style.backgroundImage='';ov.hidden=false;
-  ov.innerHTML=`<div class="rh"><h1>THẤT BẠI</h1><p><b style="color:#ff8a8a">${m}</b></p></div><div class="rb"><div class="rc"><p>Đã bắt: <b>${S.catch}</b> · Để thoát: <b>${S.esc}</b><br>Combo cao nhất: <b>${S.max}</b></p></div></div><div class="rf"><button id="go">↻ Chơi lại từ đầu</button><button id="mn" class="ob">⌂ Về màn hình chính</button></div>`;
+  ov.innerHTML=`<div class="rh"><h1>THẤT BẠI</h1><p><b style="color:#ff8a8a">${m}</b></p></div><div class="rb"><div class="rc"><p>Đã bắt: <b>${S.catch}</b> · Để thoát: <b>${S.esc}</b><br>Combo cao nhất: <b>${S.max}</b></p></div>${thReward(0)}</div><div class="rf"><button id="go">↻ Chơi lại từ đầu</button><button id="mn" class="ob">⌂ Về màn hình chính</button></div>`;
   document.getElementById('go').onclick=begin;
   document.getElementById('mn').onclick=toMenu}
 function thornObTick(h,t){
@@ -1606,7 +1677,7 @@ function chCatch(h,t){
   if(h.asw){if(MODE.thorn)thCatch(h,t);else startBoom(h,chStudX(h),340,t,0);return}
   const x0=chGuardX(h),had=h.sh===t;h.sh=-9;h.tp=-9;
   h.dsh={t0:t,x0,eh:Math.max(.1,Math.sqrt(Math.max(0,chStudX(h)-x0+10)/DSH_A)),hit:0};
-  if(!had)dashFx(t)}
+  if(!had)dashFx(t,1);else if(S.ch)S.ch.dfB=1}
 function boltPts(x1,y1,x2,y2,n=9,j=16){
   const a=[[x1,y1]],dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l;
   for(let i=1;i<n;i++){const u=i/n,r=R(-j,j);a.push([x1+dx*u+nx*r,y1+dy*u+ny*r])}a.push([x2,y2]);return a}
@@ -1628,6 +1699,57 @@ function thornZap(kind){
   const [txt,pts,col]=b<.05?['HOÀN HẢO',CHASE_PTS[0],'#ffd166']:b<.1?['TỐT',CHASE_PTS[1],'#80ed99']:['TẠM',CHASE_PTS[2],'#a0c4ff'];
   S.combo++;S.max=Math.max(S.max,S.combo);comboUp();earn(pts);if(S.combo%STEP==0)comboFlush();fx(txt,260,250,col);spark(lv());burst(HX,LY,col,10,180);
   fx(sky?'SÉT TRỜI! SHIPPER NỔ!':'SÉT! '+BANS[o.k][0].toUpperCase()+' NỔ!',cl(x,170,W-170),Math.max(120,y-70),sky?'#ffe066':'#4cc9f0');vib([40,30,40])}
+/* ---------- MÀN "KHÔNG HIỂU TIẾNG NGƯỜI" (h.ani; mọi chế độ; chung bộ nốt, cách chấm và luật thua với LÔI ĐẦU) ----------
+   Sinh viên không hiểu tiếng người nên bác bảo vệ phải GỌI THÚ. Chỉ 2 phím: W (lướt lên) = KÊU CAO → ngẫu nhiên gà / khỉ / cá heo; S (lướt xuống) = KÊU TRẦM → ngẫu nhiên chó / ngựa.
+   Bấm đúng nốt: phát ĐÚNG tiếng loài đó (SHOUTS), con thú lao dọc đường tới tông đuôi xe sinh viên rồi phát nổ. Bấm hụt (không có nốt): vẫn có hiệu ứng hét nhưng không tiếng thú / thú chạy / điểm, không phạt. Mỗi lần bấm bác bảo vệ HÉT như chế độ thường (nghiêng người + rung, mặt giận, miệng há khép, vạch toả từ miệng, sóng âm, chữ tượng thanh bật lên).
+   THẮNG (đúng hết nốt): bác bảo vệ gọi cả 5 loài, cả đàn cùng bảo vệ lao về phía trước như đòn kết Truy đuổi, thú nổ lần lượt khi tông, sinh viên nổ khi bảo vệ lướt qua.
+   THUA (lỡ 1 nốt): bác bảo vệ nổ tung, thú bắn bay tứ tung; sau đó tính như Lôi đầu (Chông gai: THẤT BẠI, chế độ khác: phạt chung với để thoát). */
+const ANI_HI=['ga','khi','heo'],ANI_LO=['cho','ngua'],ANI_DUR=.55,ANI_AX=GXF+70,ANI_ARC={heo:110,ga:62,khi:36,cho:8,ngua:8};
+const aniSp=k=>SHOUTS.find(x=>x.k==k),aniTX=h=>chStudX(h)-48; // aniTX: điểm thú tông vào (đuôi xe sinh viên)
+function aniPop(x,y){const t=now();tone(R(150,230),t,.25,'sawtooth',.2,50);nz(t,R(1500,2600),.25,.3,'lowpass',.8);
+  for(let i=0;i<16&&PT.length<700;i++){const a=R(0,6.28),v=R(80,380);PT.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,t,l:R(.35,.8),c:P(['#ff4d2e','#ff7b00','#ffd166','#fff3b0','#555']),r:R(4,10)})}vib(30)}
+function aniCall(K){
+  const h=S.ch;if(!h||h.res||!h.ani||!ac)return;const t=tj(),tn=now();
+  if(tn<(h.zapT||0))return;h.zapT=tn+.12;
+  h.tp=tn;h.tpn=null; // bác bảo vệ dang tay như lúc THỞ khi kêu (cả khi bấm hụt)
+  let n=null,b=9;
+  (h.sp||[]).forEach(m=>{if(m.r||m.k!=K)return;const d=t-m.t;if(d>=-EC&&d<=WC&&Math.abs(d)<b){b=Math.abs(d);n=m}});
+  if(!n){tone(K=='W'?880:260,tn,.09,'triangle',.05);S.shoutA=aniSp(P((K=='W'?ANI_HI:ANI_LO).filter(x=>!S.shoutA||x!=S.shoutA.k)));S.shoutT=tn;return} // bấm hụt: VẪN có hiệu ứng hét (nghiêng người, mặt giận, vạch / sóng âm / chữ), nhưng không tiếng thú, không thú chạy, không điểm, không phạt
+  n.r=1;const sp=aniSp(P((K=='W'?ANI_HI:ANI_LO).filter(x=>x!=h.aniLast)));h.aniLast=sp.k;
+  sp.fn(tn);S.shoutA=sp;S.shoutT=tn;h.an.push({k:sp.k,ic:sp.ic,t:tn,boom:null});PFD.beast=(PFD.beast||0)+1;pfSave(); // hóa thú: mỗi nốt KHÔNG HIỂU TIẾNG NGƯỜI bấm đúng (gọi 1 con thú) +1
+  const [txt,pts,col]=b<.05?['HOÀN HẢO',CHASE_PTS[0],'#ffd166']:b<.1?['TỐT',CHASE_PTS[1],'#80ed99']:['TẠM',CHASE_PTS[2],'#a0c4ff'];
+  S.combo++;S.max=Math.max(S.max,S.combo);comboUp();earn(pts);if(S.combo%STEP==0)comboFlush();fx(txt,260,250,col);spark(lv());burst(HX,LY,col,10,180);vib([40,30,40])}
+function aniTick(h,t){
+  (h.an||[]).forEach(a=>{if(!a.boom&&t>=a.t+ANI_DUR){a.boom=t;a.bx=aniTX(h);a.by=312;aniPop(a.bx,a.by);h.hitT=t;fx('TÔNG!',cl(a.bx,170,W-170),200,'#ff9f1c')}}); // thú tông tới nơi: nổ
+  if(h.herd&&h.dsh)h.herd.forEach(m=>{if(m.b)return;const x=dshX(h,t)+m.off;if(t>=h.dsh.t0&&x>=aniTX(h)+8){m.b=t;m.bx=x;m.by=312;aniPop(x,312)}});
+  if(h.res)return;
+  for(const n of (h.sp||[])){if(!n.r&&t>n.t+WC){n.r=2;aniFailStart(h,t);return}} // lỡ dù chỉ 1 nốt: bảo vệ nổ tung
+  if(h.sp.length&&h.sp.every(n=>n.r==1))aniFinale(h,t)}
+function aniFinale(h,t){
+  h.res='catch';h.endT=t;say('CẢ ĐÀN, XÔNG LÊN!');vib([60,40,60,40,150]);h.sh=-9;h.tp=t;h.tpn=null;
+  const ks=['ga','cho','khi','ngua','heo'],tn=now();ks.forEach((k,i)=>aniSp(k).fn(tn+i*.13));PFD.beast=(PFD.beast||0)+5;pfSave(); // gọi cả 5 loài, mỗi loài một tiếng thật; hóa thú: đòn kết +5
+  h.herd=ks.map((k,i)=>({ic:aniSp(k).ic,off:60+i*72,b:0,ph:i*1.3}));
+  const x0=chGuardX(h);h.dsh={t0:t+.45,x0,eh:Math.max(.1,Math.sqrt(Math.max(0,chStudX(h)-x0+10)/DSH_A)),hit:0};dashFx(t+.45,1)}
+function aniFailStart(h,t){
+  h.res='anifail';h.endT=t;h.lk=null;h.dp=0;h.gd=t;h.afT=t;
+  startBoom(h,GXF,340,t,0);say('ÁÁÁÁ!!!');vib([200,60,200,60,300]);
+  h.afly=Array.from({length:16},(_,i)=>({ic:SHOUTS[i%5].ic,x0:GXF+R(-10,40),y0:300+R(-20,20),vx:R(-160,800),vy:-R(380,900),vr:R(-9,9),s:R(.8,1.3)}))} // bác bảo vệ nổ, thú bay tứ tung
+function aniFailTick(h,t){
+  if(t>h.gd+1.5){if(MODE.thorn)thornFail('Lỡ nhịp KHÔNG HIỂU TIẾNG NGƯỜI! Bác bảo vệ nổ tung, thú bay tứ tung.');else{h.res='escape';h.msg='Lỡ nhịp KHÔNG HIỂU TIẾNG NGƯỜI!';escapeLoss();pfBoom();endChase()}}}
+function aniIc(ic,x,y,s,flip,rot,al){g.save();g.globalAlpha=al==null?1:al;g.translate(x,y-24);if(rot)g.rotate(rot);g.scale(flip?-s:s,s);g.font='108px serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(ic,0,0);g.restore()}
+function aniBoom(x,y,e){if(e<0||e>.5)return;const a=1-e/.5;g.save();g.globalAlpha=a;ci(x,y,16+e*130,'#ff4d2e');ci(x,y,10+e*90,'#ff9f1c');ci(x,y,5+e*48,'#ffe066');ci(x,y,2+e*18,'#fff');g.restore()}
+function aniDraw(h,t){
+  (h.an||[]).forEach(a=>{
+    if(a.boom){aniBoom(a.bx,a.by,t-a.boom);return}
+    const p=(t-a.t)/ANI_DUR;if(p<0||p>1)return;
+    const tx2=aniTX(h),f=p=>ANI_AX+(tx2-ANI_AX)*Math.pow(p,1.25),y=p=>332-(ANI_ARC[a.k]||8)*Math.sin(Math.PI*p)-Math.abs(Math.sin(p*22))*7;
+    aniIc(a.ic,f(Math.max(0,p-.14)),y(Math.max(0,p-.14)),1,1,0,.25);aniIc(a.ic,f(Math.max(0,p-.07)),y(Math.max(0,p-.07)),1,1,0,.45);
+    aniIc(a.ic,f(p),y(p),1.05,1,0,1)});
+  if(h.herd){h.herd.forEach(m=>{
+    if(m.b){aniBoom(m.bx,m.by,t-m.b);return}
+    const x=h.dsh?dshX(h,t)+m.off:GXF+m.off;if(x>W+60)return;
+    aniIc(m.ic,x,332-Math.abs(Math.sin(t*(t<h.dsh.t0?6:18)+m.ph))*(t<h.dsh.t0?14:6),1.05,1,0,1)})}
+  if(h.afly){const e=t-h.afT;h.afly.forEach(a=>{const x=a.x0+a.vx*e,y=a.y0+a.vy*e+1100*e*e;if(y>H+90||x>W+90)return;aniIc(a.ic,x,y,a.s,0,a.vr*e,1)})}}
 function thornDisc(x,y,r,ring){ // nền đặc phía sau đồ vật ném: đĩa sáng + viền tối + vòng màu để nhìn rõ trên mọi hậu cảnh
   g.save();g.shadowColor=ring;g.shadowBlur=22;ci(x,y,r+7,'#10141d');g.restore();
   ci(x,y,r+3,ring);ci(x,y,r-3,'rgba(255,255,255,.96)');
@@ -1655,7 +1777,7 @@ function thornObDraw(h,t){
     if(z.k=='s'&&!z.miss&&t-z.t<.12){g.globalAlpha=(z.cont?.14:.35)*(1-(t-z.t)/.12);rc(0,0,W,H,'#fff')}
     g.restore()})}
 function chaseTick(t){
-  const h=S.ch;thornObTick(h,t);
+  const h=S.ch;if(h.ani)aniTick(h,t);else thornObTick(h,t);
   if(!h.res){const nr=chRate();if(nr!==h.rate){ // combo đổi → nhạc chạy nhanh/chậm hơn, nốt chưa đánh dời theo
     const sp=h.p0+(t-h.tA)*h.rate,up=nr>h.rate;h.p0=sp;h.tA=t;
     if(CHS)CHS.playbackRate.setValueAtTime(nr,t);
@@ -1670,8 +1792,8 @@ function chaseTick(t){
       h.ph++;
       if(h.gap<=0){chCatch(h,t)}
       else if(h.ph>=3){h.res='escape';h.endT=t;say('ÁÁÁÁ!!!');vib([200,60,200,60,300]);h.blow=MODE.intro?1:0;startBoom(h,chGuardX(h),340,t,1);if(!MODE.thorn){escapeLoss();pfBoom()}}}
-  }else if(h.res=='barrage'){thornBarTick(h,t)}else{
-    if(h.dsh&&!h.dsh.hit){if(t>=h.dsh.t0+h.dsh.eh){h.dsh.hit=1;h.endT=t;if(MODE.thorn)thCatch(h,t);else startBoom(h,chStudX(h),340,t,0)}return} // bảo vệ đang lao tới: chờ lướt qua sinh viên mới nổ
+  }else if(h.res=='barrage'){thornBarTick(h,t)}else if(h.res=='anifail'){aniFailTick(h,t)}else{
+    if(h.dsh&&!h.dsh.hit){if(t>=h.dsh.t0+h.dsh.eh){h.dsh.hit=1;h.endT=t;h.psT=t;if(MODE.thorn)thCatch(h,t);else startBoom(h,chStudX(h),340,t,0)}return} // bảo vệ đang lao tới: chờ lướt qua sinh viên mới nổ
     if(MODE.thorn&&h.res=='catch'&&thAlive()&&!h.asw&&!h.retr&&t>h.endT+.9){h.retr=1;h.gap=2;if(h.dsh){h.dsh=null;h.gx=540}fx('RÚT VỀ VỊ TRÍ CŨ',W/2,190,'#a0c4ff')} // bảo vệ tự rút ngược về chỗ xuất phát (gx trượt dần về 540)
     if(t>h.endT+thEnd(h))endChase()}}
 function endChase(){if(MODE.intro&&S.ch&&S.ch.res=='escape'){introFail(S.ch.msg||'Để sinh viên chạy thoát!');return}
@@ -1696,7 +1818,7 @@ function runner(x,y,sh,sk,t,k){
   ci(x+2,y-100+b,14,sk);
   if(s){g.fillStyle='#222';g.beginPath();g.arc(x+2,y-102+b,14,Math.PI,0);g.fill()}else{rc(x-12,y-120+b,30,10,'#1d3557');rc(x+8,y-113+b,18,5,'#1d3557')}}
 // thời lượng T-pose của THỞ: tối đa .55s nhưng luôn thu về trước nốt kế tiếp (nhịp dày / combo cao thì ngắn lại) để sang CHẠY là chạy ngay, không bị kẹt dang tay
-function tposeDur(h){const p=h.tp;if(p==null||p<0)return 0;const i=h.tpn?h.notes.indexOf(h.tpn):-1,nx=i>=0?h.notes[i+1]:h.notes.find(m=>m.t>p+.05);return nx?cl(nx.t-p-.06,.12,.55):.55}
+function tposeDur(h){const p=h.tp;if(p==null||p<0)return 0;const i=h.tpn?h.notes.indexOf(h.tpn):-1,nx=i>=0?h.notes[i+1]:h.notes.find(m=>m.t>p+.05);return nx?cl(nx.t-p-.06,h.tpn?.12:.3,.55):.55} // THỞ hụt (không trúng nốt): T-pose tối thiểu 0,3s
 // hiệu ứng sinh viên đang phóng xe: khói xả, bụi bánh xe, vệt gió (vẽ theo thời gian, không cần lưu trạng thái)
 function riderFx(x,y,t,k){
   g.save();g.lineCap='round';
@@ -1723,33 +1845,51 @@ function drawChase(t){
   if(h.res!='catch'||thAlive()||(h.dsh&&!h.dsh.hit)){riderFx(rx,gy,t,h.res=='escape'?1.6:1);g.save();const lean=Math.sin(t*9)*.014-.012;g.translate(rx-34,gy+16);g.rotate(lean);g.translate(-(rx-34),-(gy+16)); // xe chúi nhẹ, rung theo nhịp chạy
     rideDraw(h.c,rx,gy,Math.abs(Math.sin(t*14))*3+Math.sin(t*31)*.8,t,t*22);g.restore()}
   const breathing=!!h.hold||(h.tp!=null&&h.tp>=0&&t-h.tp>=0&&t-h.tp<tposeDur(h)); // đang THỞ (T-pose): tuyệt đối không dash
-  if(h.dsh&&gX<W+260)dashTrail(gX,gy,t,Math.min(.7,(t-h.dsh.t0)/.7));const dp=(t-h.sh)/2.2;if(dp>=0&&dp<1&&!gone&&!breathing&&h.lk!='R')dashTrail(gX,gy,t,dp);
-  if(!gone){const tp=t-(h.tp==null?-9:h.tp),td=tposeDur(h);if(h.hold&&sprOk('t0'))endT(gX,gy,'t0',1,1);else if(tp>=0&&tp<td&&sprOk('t0')&&sprOk('t1'))endT(gX,gy,tp<td*.55?'t1':'t0',1,1);else guardRun(gX,gy,ta)} // THỞ: bảo vệ dang tay T-pose (nhắm mắt rồi mở mắt)
+  if(h.dsh)finishTrail(h,gX,gy,t);const dp=(t-h.sh)/2.2;if(dp>=0&&dp<1&&!gone&&!breathing&&h.lk!='R')dashTrail(gX,gy,t,dp);
+  let tpNow=0; // tpNow: bảo vệ đang T-pose (để khung thoại né mặt)
+  if(!gone){const tp=t-(h.tp==null?-9:h.tp),sh=h.ani&&!h.dsh?shoutEnv(t):null,td=sh?Math.max(tposeDur(h),sh.a.d+.15):tposeDur(h);
+    // T-POSE NGHIÊNG NGƯỜI (cả 3 màn: THỞ, Lôi đầu, Không hiểu tiếng người): nghiêng về phía sinh viên quanh gót chân; khi HÉT thì nghiêng sâu hơn và rung
+    const lean=k=>{g.save();g.translate(gX+(sh?Math.sin(t*95)*2.2*sh.k:0),gy);g.rotate(.09*k);g.translate(-gX,-gy)};
+    if(h.hold&&sprOk('t0')){tpNow=1;lean(1);endT(gX,gy,'t0',1,1);g.restore()}
+    else if(tp>=0&&tp<td&&sprOk('t0')&&sprOk('t1')){
+      tpNow=1;const k=Math.max(sh?sh.k:0,cl(Math.min(tp/.08,(td-tp)/.12)));
+      lean(k);endT(gX,gy,sh?(sh.e<sh.a.d?'t1':'t0'):(tp<td*.55?'t1':'t0'),1,1);if(sh)shoutFaceT(sh,gX,gy);g.restore();
+      if(sh)shoutFx(sh,t,gX+10*sh.k,gy-162,-1)} // KHÔNG HIỂU TIẾNG NGƯỜI: mặt giận, vạch toả / sóng âm / chữ tượng thanh như chế độ thường
+    else guardRun(gX,gy,ta)} // THỞ: bảo vệ dang tay T-pose (nhắm mắt rồi mở mắt)
+  if(h.dfT!=null){const a=t-h.dfT,D=h.dfB?.62:.42; // vòng sóng cầu vồng quanh bảo vệ khi dash (FINISH lớn hơn + chớp sáng)
+    if(a>=0&&a<D){const u=a/D;g.save();g.globalAlpha=(1-u)*.9;g.lineWidth=(h.dfB?12:8)*(1-u)+2;
+      for(let j=0;j<3;j++){g.strokeStyle=`hsl(${hueAt(j*3,t)} 100% 60%)`;g.beginPath();g.ellipse(gX+10,gy-60,(24+u*(h.dfB?330:200))*(1-j*.14),(40+u*(h.dfB?150:95))*(1-j*.14),0,0,6.283);g.stroke()}
+      g.globalAlpha=(h.dfB?.35:.16)*(1-u)*(1-u);g.fillStyle='#fff';g.fillRect(0,0,W,450);g.restore()}}
+  if(h.psT!=null){const a=t-h.psT; // lúc bảo vệ lướt qua sinh viên: sóng xung kích cầu vồng + chớp trắng
+    if(a>=0&&a<.6){const u=a/.6;g.save();g.globalAlpha=(1-u)*.95;g.lineWidth=14*(1-u)+2;
+      for(let j=0;j<3;j++){g.strokeStyle=`hsl(${hueAt(j*3,t)+120} 100% 60%)`;g.beginPath();g.ellipse(rx,gy-60,(30+u*300)*(1-j*.14),(50+u*130)*(1-j*.14),0,0,6.283);g.stroke()}
+      g.globalAlpha=.45*(1-u)*(1-u);g.fillStyle='#fff';g.fillRect(0,0,W,450);g.restore()}}
   if(gone)crowdDraw(h,t);
-  if(h.asw){thornObDraw(h,t);thornBarDraw(h,t)}
+  if(h.asw){if(h.ani)aniDraw(h,t);else{thornObDraw(h,t);thornBarDraw(h,t)}}
   if(h.bt0)boomDraw(h,t);
   if(t-h.rt<.6&&!gone){const p=(t-h.rt)/.6;g.globalAlpha=1-p;ci(gX+22,gy-125-p*30,10+p*14,'#fff');ci(gX+42,gy-115-p*25,6+p*10,'#fff');g.globalAlpha=1}
   S.fx=S.fx.filter(f=>t-f.t<.9);S.fx.forEach(f=>{g.globalAlpha=1-(t-f.t)/.9;tx(f.txt,cl(f.x,170,W-170),f.y-(t-f.t)*40,28,f.col,'center');g.globalAlpha=1});
-  if(S.say&&t-S.say.t<1.8)bubble(S.say.txt,gX,134,1-cl((t-S.say.t-1.5)/.3));
+  if(S.say&&t-S.say.t<1.8)bubble(S.say.txt,gX,tpNow?gy-256:134,1-cl((t-S.say.t-1.5)/.3)); // đang T-pose: khung thoại nâng lên khỏi đầu (đuôi chạm nón) để không che mặt
   wxDraw(t);
   rc(0,360,W,90,'#14204a');rc(0,360,W,3,'#fff');rc(0,LY-1,W,2,'#e63a2e');
   let lb=h.B0;h.notes.forEach(n=>{if(n.t<=t&&n.t>lb)lb=n.t});const pr=cl((t-lb)/.2);
   h.notes.forEach(n=>{if(n.r==1||h.res)return;const x=HX+(n.t-t)*SP2;if(x<HX-60||x>W+30)return;g.globalAlpha=n.r==2?.3:1;const nc=n.c||'#ffd166';if(n.k=='L'){tri(x,LY,27,nc);tx('CHẠY',x-6,LY+5,14,'#1d2433','center',null)}else{triUp(x,LY,28,nc);tx('THỞ',x,LY+14,14,'#1d2433','center',null)}g.globalAlpha=1});
   (h.sp||[]).forEach(n=>{if(n.r==1||h.res)return;const x=HX+(n.t-t)*SP2;if(x<HX-60||x>W+30)return;
+    if(h.ani){const hi=n.k=='W',nc=hi?'#ff9f1c':'#c77dff';g.save();g.globalAlpha=n.r==2?.3:1;if(hi)triUp(x,LY,29,nc);else triDown(x,LY,29,nc);g.restore();tx(hi?'CAO':'TRẦM',x,LY-40,18,nc,'center');return}
     const sk=n.k=='S',c=sk?'#ffe066':'#4cc9f0';g.save();g.globalAlpha=n.r==2?.3:1;
     if(sk)triDown(x,LY,29,c);else triLeft(x,LY,29,c); // nốt A-S hình TAM GIÁC: A = ◀ (xanh), S = ▼ (vàng)
     g.font='22px serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#000';g.fillText(sk?'🛵':BANS[n.o.k][2],x+(sk?0:5),LY+(sk?-6:2));g.restore();
     tx(sk?'GỌI':'BẮN',x,LY-40,18,c,'center')});
   book(t,pr);
-  tx(h.asw?((TOUCH?'Vuốt ← = BẮN đồ cấm   |   Vuốt ↓ = GỌI sét shipper':'← (A) = BẮN đồ cấm   |   ↓ (S) = GỌI sét shipper')+'   |   '+(MODE.thorn?'Lỡ 1 nốt là THẤT BẠI':'Lỡ 1 nốt: bị phạt như để thoát')):capf(CLT())+': CHẠY   |   '+capf(CRT())+': THỞ   |   Đúng ≥'+NEED+'/'+PHL+' nhịp để rút ngắn',W/2,438,15,'#cbd5e1','center');
+  tx(h.ani?((TOUCH?'Vuốt ↑ = KÊU CAO (gà · khỉ · cá heo)   |   Vuốt ↓ = KÊU TRẦM (chó · ngựa)':'↑ = KÊU CAO (gà · khỉ · cá heo)   |   ↓ = KÊU TRẦM (chó · ngựa)')+'   |   Lỡ 1 nốt: '+(MODE.thorn?'THẤT BẠI':'bị phạt')):h.asw?((TOUCH?'Vuốt ← = BẮN đồ cấm   |   Vuốt ↓ = GỌI sét shipper':'← (A) = BẮN đồ cấm   |   ↓ (S) = GỌI sét shipper')+'   |   '+(MODE.thorn?'Lỡ 1 nốt là THẤT BẠI':'Lỡ 1 nốt: bị phạt như để thoát')):capf(CLT())+': CHẠY   |   '+capf(CRT())+': THỞ   |   Đúng ≥'+NEED+'/'+PHL+' nhịp để rút ngắn',W/2,438,15,'#cbd5e1','center');
   hudBar();
-  tx(MODE.thorn?'VƯỢT NGÀN CHÔNG GAI':h.asw?'LÔI ĐẦU':'TRUY ĐUỔI',14,27,MODE.thorn?16:25,'#fff');
-  if(MODE.thorn){if(S.th){const hr=(n,m)=>'♥'.repeat(n)+'♡'.repeat(m-n);tx('MẠNG '+hr(S.th.top,1)+' '+hr(S.th.mid,3)+' '+hr(S.th.bot,7),W-14,82,16,'#ff6b81','right')}tx(h.asw?'LÔI ĐẦU':'TRUY ĐUỔI',W-14,104,15,h.asw?'#4cc9f0':'#80ed99','right')}
+  tx(MODE.thorn?'VƯỢT NGÀN CHÔNG GAI':h.ani?'KHÔNG HIỂU TIẾNG NGƯỜI':h.asw?'LÔI ĐẦU':'TRUY ĐUỔI',14,27,MODE.thorn?16:h.ani?21:25,'#fff');
+  if(MODE.thorn){if(S.th){const hr=(n,m)=>'♥'.repeat(n)+'♡'.repeat(m-n);tx('TẦNG '+S.th.lives+'/'+TWN+'  '+hr(S.th.lives,TWN),W-14,82,16,'#ff6b81','right')}tx(h.ani?'KHÔNG HIỂU TIẾNG NGƯỜI':h.asw?'LÔI ĐẦU':'TRUY ĐUỔI',W-14,104,15,h.ani?'#ff9f1c':h.asw?'#4cc9f0':'#80ed99','right')}
   const cur=h.notes.slice(Math.min(h.ph,2)*PHL,Math.min(h.ph,2)*PHL+PHL).filter(n=>n.r==1).length;
-  tx(h.res?'':h.asw?`Lôi đầu: ${h.sp.filter(n=>n.r==1).length}/${h.sp.length}`:`Nhịp tốt ${cur}/${PHL} (cần ${NEED})`,14,49,15,'#e2e8f0');
+  tx(h.res?'':h.ani?`Tiếng thú: ${h.sp.filter(n=>n.r==1).length}/${h.sp.length}`:h.asw?`Lôi đầu: ${h.sp.filter(n=>n.r==1).length}/${h.sp.length}`:`Nhịp tốt ${cur}/${PHL} (cần ${NEED})`,14,49,15,'#e2e8f0');
   if(!h.asw)for(let p=0;p<3;p++)ci(250+p*34,24,12,p<h.ph?(h.hits[p]>=NEED?'#06d6a0':'#ef476f'):(p==h.ph&&!h.res?'#ffd166':'#334155'));
   moneyHud(t);
-  if(h.asw){if(t<h.sp[0].t-.2){tx('LÔI ĐẦU!',W/2,190,56,'#4cc9f0','center');tx((TOUCH?'Vuốt ←':'← (A)')+' = BẮN đồ cấm',W/2,226,22,'#fff','center');tx((TOUCH?'Vuốt ↓':'↓ (S)')+' = GỌI sét đánh shipper',W/2,254,22,'#fff','center')}}else if(t<h.notes[0].t-.2){tx('ĐUỔI THEO!',W/2,190,56,'#ffd166','center');tx(capf(CLT())+' = CHẠY',W/2,226,22,'#fff','center');tx(capf(CRT())+' = THỞ',W/2,254,22,'#fff','center')}
+  if(h.ani){if(t<h.sp[0].t-.2){tx('KHÔNG HIỂU TIẾNG NGƯỜI!',W/2,190,38,'#ff9f1c','center');tx((TOUCH?'Vuốt ↑':'↑')+' = KÊU CAO (gà · khỉ · cá heo)',W/2,226,22,'#fff','center');tx((TOUCH?'Vuốt ↓':'↓')+' = KÊU TRẦM (chó · ngựa)',W/2,254,22,'#fff','center')}}else if(h.asw){if(t<h.sp[0].t-.2){tx('LÔI ĐẦU!',W/2,190,56,'#4cc9f0','center');tx((TOUCH?'Vuốt ←':'← (A)')+' = BẮN đồ cấm',W/2,226,22,'#fff','center');tx((TOUCH?'Vuốt ↓':'↓ (S)')+' = GỌI sét đánh shipper',W/2,254,22,'#fff','center')}}else if(t<h.notes[0].t-.2){tx('ĐUỔI THEO!',W/2,190,56,'#ffd166','center');tx(capf(CLT())+' = CHẠY',W/2,226,22,'#fff','center');tx(capf(CRT())+' = THỞ',W/2,254,22,'#fff','center')}
   if(h.res=='catch')tx('BẮT ĐƯỢC! +'+fmtM(CATCH_PTS),W/2,190,56,'#80ed99','center');
   if(h.res=='escape'){tx(h.msg||'CHẠY THOÁT!',W/2,190,56,'#ff4d6d','center');tx(h.msg?'BẢO VỆ NỔ TUNG! SINH VIÊN BỊ THỔI BAY!':'BẢO VỆ NỔ TUNG! -50% TIỀN & MẤT TÍCH LŨY',W/2,228,24,'#fff','center')}if(h.res=='barrage'){tx(h.gd?'BẢO VỆ NỔ TUNG!':'LỠ NHỊP!',W/2,190,56,'#ff4d6d','center');tx('SINH VIÊN NÉM LIÊN HOÀN!',W/2,228,24,'#fff','center')}drawFx(t);g.restore()}
 
@@ -2021,7 +2161,7 @@ const ctl=(pc,mo)=>hd=='pc'?pc.map(k=>`<kbd>${k}</kbd>`).join('<i>/</i>'):`<span
 const lane=n=>`<div class="lane"><span class="bk">📖</span>${n}</div>`,nt=(t,d,c,k='')=>`<b class="nt ${k}" style="--d:${d}s;--c:${c}">${t}</b>`;
 const HP=[
 ()=>['Bắt nhịp theo nốt',lane(nt('1',0,'#ffd166')+nt('1',1,'#4cc9f0')+nt('1',2,'#80ed99'))+`<ul><li>Nốt trượt từ <b>phải sang trái</b> về cuốn sổ 📖.</li><li>Nốt chạm sổ thì bấm <b>đúng phím / lướt đúng hướng</b> của nốt đó (xem trang sau). Chấm nhịp <b class="g1">HOÀN HẢO</b> · <b class="g2">TỐT</b> · <b class="g3">TẠM</b> đều ăn tiền như nhau.</li><li>Bấm quá sớm thì bỏ qua, không bị phạt.</li></ul>`],
-()=>['Phím và hướng vuốt',`<p><b>Quầy soát vé</b></p><div class="grid"><div class="cd k"><i class="sh" style="--c:#ffd166">1</i> <b class="t">${ctl(['→','D'],'→ Lướt phải')}</b></div><div class="cd k"><i class="sh l">2</i> <b class="t">${ctl(['←','A'],'← Lướt trái')}</b></div><div class="cd k"><i class="sh u">▲</i> <b class="t">${ctl(['↑','W'],'↑ Lướt lên')}</b></div><div class="cd k"><i class="sh d">▼</i> <b class="t">${ctl(['↓','S'],'↓ Lướt xuống')} <b>×3</b></b></div></div><p><b>Rượt đuổi</b></p><div class="grid"><div class="cd k"><i class="sh" style="--c:#ffd166">▶</i> <b class="t">${ctl(['→','D','J','K'],'Chạm hoặc lướt phải')}</b></div><div class="cd k"><i class="sh u">▲</i> <b class="t">${ctl(['↑','W','L'],'Lướt lên')}</b></div></div><p><b>Lôi đầu</b> <small>(mọi chế độ, khi khách bỏ chạy: nốt tam giác nằm trên thanh nhịp)</small></p><div class="grid"><div class="cd k"><i class="sh l" style="--c:#4cc9f0">A</i> <b class="t">BẮN đồ cấm: ${ctl(['←','A'],'← Lướt trái')}</b></div><div class="cd k"><i class="sh d" style="--c:#ffe066">S</i> <b class="t">GỌI sét đánh shipper: ${ctl(['↓','S'],'↓ Lướt xuống')}</b></div></div><p class="bad">Sai hướng = tính lỗi. ${hd=='pc'?'Esc hoặc Space: mở menu.':'Lướt ở bất kỳ đâu trên màn hình, lướt xong nhấc tay rồi lướt tiếp.'} <small>Chức năng từng nút xem ở 📜 Bảo hiểm xã hội.</small></p>`],
+()=>['Phím và hướng vuốt',`<p><b>Quầy soát vé</b></p><div class="grid g4"><div class="cd k"><i class="sh" style="--c:#ffd166">1</i> <b class="t">${ctl(['→','D'],'→ Lướt phải')}</b></div><div class="cd k"><i class="sh l">2</i> <b class="t">${ctl(['←','A'],'← Lướt trái')}</b></div><div class="cd k"><i class="sh u">▲</i> <b class="t">${ctl(['↑','W'],'↑ Lướt lên')}</b></div><div class="cd k"><i class="sh d">▼</i> <b class="t">${ctl(['↓','S'],'↓ Lướt xuống')} <b>×3</b></b></div></div><p><b>Rượt đuổi</b></p><div class="grid"><div class="cd k"><i class="sh" style="--c:#ffd166">▶</i> <b class="t">${ctl(['→','D','J','K'],'Chạm hoặc lướt phải')}</b></div><div class="cd k"><i class="sh u">▲</i> <b class="t">${ctl(['↑','W','L'],'Lướt lên')}</b></div></div><p><b>Lôi đầu</b> <small>(mọi chế độ, khi khách bỏ chạy: nốt tam giác nằm trên thanh nhịp)</small></p><div class="grid"><div class="cd k"><i class="sh l" style="--c:#4cc9f0">A</i> <b class="t">BẮN đồ cấm: ${ctl(['←','A'],'← Lướt trái')}</b></div><div class="cd k"><i class="sh d" style="--c:#ffe066">S</i> <b class="t">GỌI sét đánh shipper: ${ctl(['↓','S'],'↓ Lướt xuống')}</b></div></div><p><b>Không hiểu tiếng người</b> <small>(mọi chế độ, khi khách bỏ chạy: gọi thú)</small></p><div class="grid"><div class="cd k"><i class="sh u" style="--c:#ff9f1c">W</i> <b class="t">KÊU CAO (gà, khỉ, cá heo): ${ctl(['↑','W'],'↑ Lướt lên')}</b></div><div class="cd k"><i class="sh d" style="--c:#c77dff">S</i> <b class="t">KÊU TRẦM (chó, ngựa): ${ctl(['↓','S'],'↓ Lướt xuống')}</b></div></div><p class="bad">Sai hướng = tính lỗi. ${hd=='pc'?'Esc hoặc Space: mở menu.':'Lướt ở bất kỳ đâu trên màn hình, lướt xong nhấc tay rồi lướt tiếp.'} <small>Chức năng từng nút xem ở 📜 Bảo hiểm xã hội.</small></p>`],
 ()=>['Combo và tiền',`<div class="grid"><div class="cd"><b>COMBO 🔥</b><ul><li>3 · 6 · 10 · 15 combo: nhạc nhanh dần (104 → 135 BPM)</li><li>Mỗi mốc <b>5 combo</b>: <b class="g2">NHỊP DỒN</b>, các nốt kế tiếp sát lại, <b>thưởng thẳng 10.000đ · 20.000đ · 30.000đ…</b></li></ul></div><div class="cd"><b>TÍCH LŨY 💰</b><ul><li>Đang có combo: tiền kiếm được <b>dồn vào ô suy nghĩ (TÍCH LŨY)</b> cạnh đầu bảo vệ, chưa vào ví</li><li>Lên mốc combo mới (5 · 10 · 15…): <b>chốt cả cục</b> vào ví</li><li class="bad">Mất combo (sai thao tác, trễ nhịp, sai/lỡ nhịp khi rượt): <b>mất sạch tích lũy</b></li><li class="bad">Để sinh viên chạy thoát: <b>-50% ví</b> và mất tích lũy</li></ul></div><div class="cd"><b>TIỀN TỪNG LOẠI KHÁCH</b><ul><li>Cho qua (mọi loại khách): <b>2.000đ</b></li><li>Khách bị từ chối: <b>500đ</b></li><li>Lên mốc combo 5 · 10 · 15…: thưởng <b>10.000đ · 20.000đ · 30.000đ…</b> cộng thẳng vào ví, cùng lúc chốt tích lũy</li></ul></div></div>`]];
 function howRender(){const p=HP[hp](),L=hp==HP.length-1;
  how.innerHTML=`<div class="hh"><img src="${LOGO}" alt=""><b>CÁCH CHƠI</b><span class="dv"><button data-d="pc" class="${hd=='pc'?'on':''}">💻 Máy tính</button><button data-d="mo" class="${hd=='mo'?'on':''}">📱 Điện thoại</button></span><button class="x" id="hx" aria-label="Đóng">✕</button></div><h3>${hp+1}/${HP.length} · ${p[0]}</h3><div class="hb">${p[1]}</div><div class="hf"><button id="hpv" ${hp?'':'disabled'}>‹ Trước</button><span>${HP.map((_,i)=>`<i class="${i==hp?'on':''}"></i>`).join('')}</span><button id="hnx">${L?(hFrom?'BẮT ĐẦU CA TRỰC ▶':'Đã hiểu'):'Tiếp ›'}</button></div>`;
